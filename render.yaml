@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: wufu-pay
+    runtime: node
+    plan: starter
+    rootDir: server
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    envVars:
+      - key: ALIPAY_MODE
+        value: sandbox
+      - key: ALIPAY_APP_ID
+        sync: false
+      - key: ALIPAY_PRIVATE_KEY
+        sync: false
+      - key: ALIPAY_PUBLIC_KEY
+        sync: false
+      - key: ALIPAY_NOTIFY_URL
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false

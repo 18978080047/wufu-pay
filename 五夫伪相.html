@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五夫伪相 · 失忆囚笼</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:#07070a;color:#e6e1d8;overflow:hidden;
+  font-family:'Noto Serif SC','Songti SC',serif;
+  --blood:#8d2024;--blood2:#b5302f;--bone:#e6e1d8;--dim:#8b857c;
+  --ui:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+}
+#stage{position:fixed;inset:0;overflow:hidden}
+
+/* ---------- 背景 ---------- */
+.bg{position:absolute;inset:-3%;background-image:url("https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ba2jbPdnEoLWtQxwk8dcMBC0n9d");
+  background-size:cover;background-position:center;filter:brightness(.42) saturate(.62) contrast(1.08);
+  animation:drift 40s ease-in-out infinite alternate;transform-origin:center}
+@keyframes drift{from{transform:scale(1.06) translate(0,0)}to{transform:scale(1.14) translate(-1.4%,-1%)}}
+.bgveil{position:absolute;inset:0;background:
+  radial-gradient(ellipse at 50% 40%,rgba(20,8,8,.25),rgba(4,4,6,.92) 78%),
+  linear-gradient(180deg,rgba(8,3,4,.75),rgba(3,3,5,.55) 40%,rgba(2,2,3,.95))}
+.grain{position:absolute;inset:0;opacity:.22;pointer-events:none;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.55'/></svg>")}
+.bloodedge{position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 140px 40px rgba(60,4,6,.55),inset 0 0 26px 4px rgba(0,0,0,.9)}
+.scan{position:absolute;inset:0;pointer-events:none;opacity:.12;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px)}
+
+/* ---------- HUD ---------- */
+.hud{position:absolute;left:0;right:0;top:0;padding:16px 20px;display:flex;align-items:flex-start;gap:14px;z-index:20;
+  background:linear-gradient(180deg,rgba(4,4,6,.9),rgba(4,4,6,0));pointer-events:none}
+.hud>*{pointer-events:auto}
+.chap{font-family:var(--ui);letter-spacing:.28em;font-size:12px;color:#a2917f;text-transform:uppercase}
+.chap b{display:block;font-family:'Noto Serif SC',serif;font-size:19px;letter-spacing:.14em;color:#e7dfd2;font-weight:600;margin-top:4px}
+.sanity{margin-left:auto;display:flex;align-items:center;gap:10px}
+.candle{position:relative;width:16px;height:52px;display:flex;align-items:flex-end;justify-content:center}
+.candle .wax{width:8px;height:34px;border-radius:2px;background:linear-gradient(180deg,#cfc4ae,#7c7365);opacity:.85}
+.flame{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;width:9px;height:18px;border-radius:50% 50% 46% 46%;
+  background:radial-gradient(circle at 50% 70%,#ffd9a0,#f08040 45%,#a8271f 80%);filter:blur(.4px);transform-origin:bottom center;
+  animation:flicker 2.2s ease-in-out infinite}
+@keyframes flicker{0%,100%{transform:translateX(-50%) scale(1,1)}25%{transform:translateX(-50%) scale(.9,1.12) rotate(-3deg)}50%{transform:translateX(-50%) scale(1.05,.94) rotate(2deg)}75%{transform:translateX(-50%) scale(.92,1.06)}}
+.sanlabel{font-family:var(--ui);font-size:11px;letter-spacing:.12em;color:#9c9182;text-align:right;line-height:1.5}
+.sanlabel b{display:block;font-family:'Noto Serif SC';font-size:16px;color:#d9cbb4;letter-spacing:.04em}
+body.low .flame{background:radial-gradient(circle at 50% 70%,#ff9c9c,#c11f24 50%,#5c0d12 85%);animation-duration:.7s}
+body.low .bloodedge{box-shadow:inset 0 0 180px 50px rgba(110,6,10,.6),inset 0 0 26px 4px rgba(0,0,0,.9)}
+body.low .grain{opacity:.4}
+
+.topbtns{display:flex;gap:8px;margin-left:14px}
+.tbtn{font-family:var(--ui);font-size:11px;letter-spacing:.14em;color:#b8ab97;background:rgba(14,10,10,.7);
+  border:1px solid rgba(150,120,100,.3);padding:7px 11px;border-radius:2px;cursor:pointer;transition:.25s}
+.tbtn:hover{color:#f0e6d4;border-color:rgba(180,50,45,.75);background:rgba(40,12,12,.85)}
+.tbtn.on{color:#ffd9c0;border-color:rgba(200,60,50,.85)}
+
+/* ---------- 立绘（透明底，居中） ---------- */
+.stage-mid{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.portrait{position:relative;height:78%;max-height:820px;aspect-ratio:3/4;margin-bottom:17vh;opacity:0;transform:translateY(14px) scale(1.02);
+  transition:opacity .7s ease,transform .7s ease;filter:contrast(1.06) saturate(.96)}
+.portrait.show{opacity:1;transform:none}
+.portrait img{width:100%;height:100%;object-fit:contain;object-position:center bottom;
+  filter:drop-shadow(0 0 42px rgba(150,26,22,.28)) drop-shadow(0 18px 40px rgba(0,0,0,.75));
+  animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.022)}}
+.portrait::before{content:'';position:absolute;left:-14%;top:10%;width:128%;height:86%;
+  background:radial-gradient(ellipse at 50% 42%,rgba(180,40,35,.26),transparent 64%);filter:blur(34px)}
+.nametag{position:absolute;left:50%;transform:translateX(-50%);bottom:2%;font-family:var(--ui);letter-spacing:.34em;
+  font-size:12px;color:#e3d5c1;padding:6px 18px;border-top:1px solid rgba(190,150,120,.4);border-bottom:1px solid rgba(190,150,120,.4);
+  background:rgba(8,6,7,.72);white-space:nowrap}
+.nametag span{color:#8c5476}
+
+/* 群像 */
+.crowd{position:absolute;bottom:26vh;left:50%;transform:translateX(-50%);display:flex;gap:10px;opacity:0;transition:.6s;pointer-events:none}
+.crowd.show{opacity:1}
+.crowd .ci{width:clamp(52px,7vw,86px);aspect-ratio:3/4;border:1px solid rgba(160,120,100,.35);
+  background-size:cover;background-position:center 18%;filter:grayscale(.25) brightness(.8);position:relative}
+.crowd .ci b{position:absolute;left:0;right:0;bottom:-17px;text-align:center;font-family:var(--ui);font-size:10px;letter-spacing:.1em;color:#b4a48f}
+
+/* ---------- 对话框 ---------- */
+.dlg{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(980px,94vw);z-index:15;padding:0 10px 18px}
+.dlgbox{position:relative;background:linear-gradient(180deg,rgba(11,9,11,.93),rgba(7,6,8,.98));
+  border:1px solid rgba(150,115,95,.32);box-shadow:0 -6px 40px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,240,220,.06);
+  padding:20px 26px 22px;min-height:132px;cursor:pointer}
+.dlgbox::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent,rgba(170,45,40,.85),transparent)}
+.spk{font-family:var(--ui);font-size:12.5px;letter-spacing:.24em;color:#c98a6a;margin-bottom:9px;display:flex;align-items:center;gap:9px}
+.spk i{font-style:normal;font-size:10px;letter-spacing:.1em;color:#7d6b5c;border:1px solid rgba(140,110,90,.35);padding:2px 6px;border-radius:2px}
+.txt{font-size:clamp(15px,2.05vw,18.5px);line-height:2.05;color:#ded6c8;letter-spacing:.06em;min-height:2em;white-space:pre-wrap}
+.txt.narr{color:#a89e90;font-style:italic}
+.txt em{color:#c94f45;font-style:normal}
+.hint{position:absolute;right:20px;bottom:8px;font-family:var(--ui);font-size:10px;letter-spacing:.2em;color:#6d6157;animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:.9}}
+
+/* ---------- 选项 ---------- */
+.choices{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(980px,94vw);z-index:16;
+  padding:0 10px 18px;display:none;flex-direction:column;gap:9px}
+.choices.show{display:flex}
+.qhead{font-family:var(--ui);font-size:12px;letter-spacing:.22em;color:#b08d70;margin:0 6px 4px;text-shadow:0 0 14px rgba(0,0,0,.9)}
+.opt{position:relative;display:flex;gap:14px;align-items:center;cursor:pointer;
+  background:linear-gradient(90deg,rgba(18,13,14,.96),rgba(11,9,11,.86));
+  border:1px solid rgba(140,108,88,.28);border-left:2px solid rgba(150,40,36,.55);
+  padding:14px 18px;transition:.22s;overflow:hidden}
+.opt:hover{border-color:rgba(200,70,58,.8);border-left-color:#c9483c;background:linear-gradient(90deg,rgba(46,16,16,.96),rgba(18,12,13,.9));transform:translateX(3px)}
+.opt .idx{font-family:var(--ui);font-size:10px;letter-spacing:.1em;color:#8a6f5c;min-width:22px}
+.opt .ot{font-size:clamp(14px,1.8vw,16.5px);line-height:1.75;color:#d9cfbf;letter-spacing:.04em}
+.opt:hover .ot{color:#f4e7d3}
+
+/* ---------- 章节卡 ---------- */
+.card{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-bottom:13vh;
+  background:radial-gradient(circle at 50% 50%,rgba(18,8,9,.75),rgba(3,3,4,.98));opacity:0;pointer-events:none;transition:.9s}
+.card.show{opacity:1;pointer-events:auto}
+.card .cn{font-family:var(--ui);font-size:12px;letter-spacing:.5em;color:#8a6a58;margin-bottom:16px}
+.card .ct{font-family:'Noto Serif SC';font-weight:700;font-size:clamp(30px,5.4vw,52px);letter-spacing:.22em;color:#efe5d5;
+  text-shadow:0 0 40px rgba(160,30,28,.55),0 2px 0 rgba(0,0,0,.6)}
+.card .cl{width:min(340px,60vw);height:1px;margin:22px 0;background:linear-gradient(90deg,transparent,rgba(170,50,45,.8),transparent)}
+.card .cs{font-family:var(--ui);font-size:11px;letter-spacing:.3em;color:#7d6c5d}
+
+/* ---------- 抽屉 / 面板 ---------- */
+.drawer{position:absolute;inset:0;z-index:40;background:rgba(4,4,6,.9);backdrop-filter:blur(6px);
+  padding:60px 24px 24px;overflow:auto;display:none}
+.drawer.show{display:block}
+.dwrap{width:min(880px,94vw);margin:0 auto}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.dh h2{font-size:16px;letter-spacing:.35em;font-weight:600;color:#e3d8c6;margin:0}
+.cardrowp{display:flex;gap:18px;padding:14px 0;border-bottom:1px dashed rgba(130,105,90,.25);align-items:center}
+.cardrowp img{width:62px;aspect-ratio:3/4;object-fit:cover;object-position:center 15%;filter:grayscale(.15) brightness(.85)}
+.cinfo{flex:1;min-width:0}
+.cname{font-size:16px;letter-spacing:.1em;color:#e9dfcd}
+.cname i{font-style:normal;font-family:var(--ui);font-size:10px;letter-spacing:.18em;color:#8f7a68;margin-left:8px;border:1px solid rgba(140,110,90,.3);padding:1px 6px}
+.meter{height:4px;background:rgba(255,255,255,.07);margin-top:9px;position:relative}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7e2c31,#c4574e)}
+.meter.s i{background:linear-gradient(90deg,#3f4a55,#7f93a6)}
+.lbl{font-family:var(--ui);font-size:10px;letter-spacing:.14em;color:#7b6c60;margin-top:6px;display:flex;justify-content:space-between}
+.clueitem{font-family:var(--ui);font-size:12px;line-height:1.9;color:#b3a795;padding:8px 0 8px 14px;border-left:1px solid rgba(150,45,40,.45);margin-bottom:8px;letter-spacing:.02em}
+.empty{font-family:var(--ui);font-size:12px;color:#6d6157;letter-spacing:.1em}
+
+/* ---------- 终局 ---------- */
+.verdict{position:absolute;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;justify-content:center;padding:74px 18px 20px;
+  background:radial-gradient(ellipse at 50% 40%,rgba(30,8,9,.6),rgba(2,2,3,.97))}
+.verdict.show{display:flex}
+.vtitle{font-family:var(--ui);font-size:12px;letter-spacing:.5em;color:#a06d58;margin-bottom:8px}
+.vh{font-family:'Noto Serif SC';font-size:clamp(24px,4vw,38px);letter-spacing:.2em;color:#f0e4d0;margin:0 0 8px}
+.vsub{font-family:var(--ui);font-size:11px;letter-spacing:.2em;color:#7c6a5b;margin-bottom:22px;text-align:center}
+.vlist{width:min(700px,92vw);display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}
+.vrow{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid rgba(130,105,90,.25);
+  background:rgba(14,11,12,.8);cursor:pointer;transition:.2s}
+.vrow:hover{border-color:rgba(200,66,54,.8);background:rgba(44,14,14,.9);transform:translateX(2px)}
+.vrow img{width:38px;aspect-ratio:3/4;object-fit:cover;object-position:center 12%}
+.vrow .vn{font-size:15px;letter-spacing:.1em;min-width:66px;color:#e6dcc9}
+.vrow .vbars{flex:1}
+.vrow .vtip{font-family:var(--ui);font-size:10px;color:#7d6d60;min-width:86px;text-align:right;letter-spacing:.06em}
+.vabandon{width:min(700px,92vw);margin-top:14px;text-align:center;font-family:var(--ui);font-size:12px;letter-spacing:.16em;
+  color:#7d6a5c;padding:12px;border:1px dashed rgba(130,105,90,.35);cursor:pointer}
+.vabandon:hover{color:#c9a08a;border-color:rgba(180,60,50,.6)}
+
+/* ---------- 结局 ---------- */
+.ending{position:absolute;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 22px;background:radial-gradient(ellipse at 50% 35%,rgba(30,10,10,.55),rgba(2,2,3,.97));text-align:center}
+.ending.show{display:flex}
+.etype{font-family:var(--ui);font-size:11px;letter-spacing:.44em;color:#95705e;margin-bottom:12px}
+.ename{font-family:'Noto Serif SC';font-weight:700;font-size:clamp(30px,5.6vw,54px);letter-spacing:.16em;color:#f3e7d4;
+  text-shadow:0 0 50px rgba(170,34,30,.6);margin-bottom:6px}
+.ewho{font-family:var(--ui);font-size:12px;letter-spacing:.28em;color:#a58a76;margin-bottom:24px}
+.etext{width:min(680px,92vw);font-size:clamp(14px,1.9vw,16.5px);line-height:2.1;color:#cec3b3;letter-spacing:.05em;
+  max-height:42vh;overflow:auto;text-align:left;padding:0 6px}
+.etext p{margin:0 0 12px}
+.ebtns{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;justify-content:center}
+.ebtn{font-family:var(--ui);font-size:12px;letter-spacing:.2em;padding:12px 24px;cursor:pointer;color:#d6c8b6;
+  border:1px solid rgba(150,115,95,.45);background:rgba(16,12,13,.9);transition:.25s}
+.ebtn:hover{color:#fff0dc;border-color:rgba(200,70,58,.85);background:rgba(48,16,16,.95)}
+.estats{font-family:var(--ui);font-size:11px;letter-spacing:.0em;color:#6f6156;margin-top:18px;line-height:1.9}
+
+/* ---------- 标题页 ---------- */
+.title{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 45%,rgba(40,10,10,.35),rgba(2,2,3,.96));transition:opacity .8s}
+.title.hide{opacity:0;pointer-events:none}
+.tk{font-family:var(--ui);font-size:11px;letter-spacing:.6em;color:#8a6250;margin-bottom:18px}
+.tmain{font-family:'Noto Serif SC';font-weight:900;font-size:clamp(42px,9vw,92px);letter-spacing:.24em;color:#f1e6d4;
+  text-shadow:0 0 60px rgba(180,30,26,.65),0 0 6px rgba(255,220,190,.25);margin:0;line-height:1.1}
+.tmain span{color:#c33a35}
+.tsub{font-family:var(--ui);font-size:11.5px;letter-spacing:.36em;color:#94806f;margin:22px 0 6px}
+.tline{width:min(420px,72vw);height:1px;background:linear-gradient(90deg,transparent,rgba(170,50,45,.75),transparent);margin:26px 0 30px}
+.tmenu{display:flex;flex-direction:column;gap:12px;width:min(300px,70vw)}
+.tmenu button{font-family:'Noto Serif SC';font-size:15px;letter-spacing:.28em;padding:14px;color:#dfd2bd;cursor:pointer;
+  background:linear-gradient(90deg,rgba(28,16,16,.6),rgba(12,9,10,.85),rgba(28,16,16,.6));
+  border:1px solid rgba(150,115,95,.3);transition:.28s}
+.tmenu button:hover{color:#fff0da;border-color:rgba(200,70,58,.85);letter-spacing:.34em;background:linear-gradient(90deg,rgba(58,18,18,.7),rgba(20,12,13,.9),rgba(58,18,18,.7))}
+.tfoot{position:absolute;bottom:26px;font-family:var(--ui);font-size:10px;letter-spacing:.2em;color:#5d5349;text-align:center;padding:0 20px}
+
+/* ---------- 隐藏线 ---------- */
+#hidden{position:fixed;inset:0;z-index:74;display:none;overflow-y:auto;overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 50% 0%,#160b0c 0%,#0a0708 45%,#040304 100%)}
+#hidden.show{display:block;animation:pfin .4s ease-out}
+.hd-hd{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:14px 20px;background:linear-gradient(180deg,rgba(7,5,6,.97),rgba(7,5,6,.8) 72%,transparent);
+  border-bottom:1px solid rgba(150,90,80,.18)}
+.hd-hd h2{font-family:'Noto Serif SC';font-weight:700;font-size:15px;letter-spacing:.34em;color:#e3d8c6;margin:0}
+.hd-hd h2 em{font-style:normal;font-family:var(--ui);font-size:9.5px;letter-spacing:.2em;color:#7d6a5b;margin-left:10px}
+.hd-body{max-width:960px;margin:0 auto;padding:8px 20px 90px}
+.hd-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin:6px 0 18px;padding:12px 14px;border:1px solid rgba(150,100,85,.28);background:rgba(16,10,11,.75)}
+.hd-bar p{margin:0;font-family:var(--ui);font-size:11px;letter-spacing:.12em;color:#9c8873;line-height:1.8}
+.hd-all{font-family:'Noto Serif SC';font-size:12.5px;letter-spacing:.2em;padding:10px 18px;cursor:pointer;
+  color:#f0dcc4;border:1px solid rgba(200,80,60,.6);background:linear-gradient(90deg,rgba(66,16,16,.9),rgba(30,10,12,.95));transition:.25s}
+.hd-all:hover{background:linear-gradient(90deg,rgba(96,20,20,.95),rgba(40,12,14,.98));letter-spacing:.26em}
+.hd-card{position:relative;display:flex;gap:clamp(12px,2.6vw,22px);padding:22px 0 24px;border-bottom:1px solid rgba(130,95,85,.2)}
+.hd-card:last-child{border-bottom:none}
+.hd-pic{width:clamp(96px,22vw,208px);flex:none;aspect-ratio:3/4;object-fit:cover;object-position:center 8%;
+  border:1px solid rgba(155,112,96,.3);filter:contrast(1.05) saturate(.9)}
+.hd-main{flex:1;min-width:0}
+.hd-t{font-family:'Noto Serif SC';font-size:clamp(16px,2.2vw,19px);letter-spacing:.14em;line-height:1.5}
+.hd-s{font-family:var(--ui);font-size:10px;letter-spacing:.2em;color:#8e7765;margin:6px 0 10px}
+.hd-p{font-size:13px;line-height:2.05;color:#b7a792;margin:0 0 10px;letter-spacing:.03em}
+.hd-p.locked{filter:blur(3.4px);color:#6c6157;user-select:none}
+.hd-lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:linear-gradient(180deg,rgba(5,4,5,.55),rgba(5,4,5,.94));backdrop-filter:blur(1px)}
+.hd-lock b{font-family:'Noto Serif SC';font-size:11px;letter-spacing:.3em;color:#c07b63}
+.hd-buy{font-family:'Noto Serif SC';font-size:12.5px;letter-spacing:.16em;padding:10px 22px;cursor:pointer;color:#f4e3cb;
+  border:1px solid rgba(210,90,66,.7);background:linear-gradient(90deg,rgba(80,18,18,.95),rgba(34,10,12,.96));transition:.24s}
+.hd-buy:hover{transform:translateY(-1px);box-shadow:0 0 28px rgba(190,50,40,.45)}
+
+/* ---------- 支付面板 ---------- */
+#payModal{position:fixed;inset:0;z-index:78;display:none;align-items:center;justify-content:center;padding:24px;
+  background:rgba(3,3,4,.86);backdrop-filter:blur(4px)}
+#payModal.show{display:flex}
+.pm{width:min(420px,92vw);padding:26px 24px 22px;border:1px solid rgba(170,95,75,.4);
+  background:linear-gradient(180deg,rgba(20,10,11,.98),rgba(8,6,7,.99));box-shadow:0 0 70px rgba(150,30,24,.28)}
+.pm h3{font-family:'Noto Serif SC';font-size:16px;letter-spacing:.24em;color:#f0ddc6;margin:0 0 8px}
+.pm .pm-s{font-family:var(--ui);font-size:10.5px;letter-spacing:.16em;color:#8f7a68;margin-bottom:16px}
+.pm .pm-row{display:flex;justify-content:space-between;font-family:var(--ui);font-size:12px;color:#a89583;
+  padding:8px 0;border-bottom:1px dashed rgba(130,105,90,.22)}
+.pm .pm-row b{color:#e7cfae;font-weight:400;letter-spacing:.06em}
+.pm .pm-price{font-family:'Noto Serif SC';font-size:26px;color:#e8b579;letter-spacing:.08em;margin:16px 0 4px;text-align:center}
+.pm .pm-note{font-family:var(--ui);font-size:10.5px;line-height:1.9;color:#8a7666;text-align:center;margin:10px 0 14px}
+.pm input{width:100%;box-sizing:border-box;padding:11px 12px;background:rgba(255,255,255,.04);color:#e8dcc8;
+  border:1px solid rgba(150,115,95,.4);font-family:var(--ui);font-size:12.5px;letter-spacing:.1em}
+.pm .pm-btns{display:flex;gap:10px;margin-top:14px}
+.pm .pm-btns button{flex:1;font-family:'Noto Serif SC';font-size:12px;letter-spacing:.16em;padding:11px;cursor:pointer;transition:.22s;
+  border:1px solid rgba(160,120,100,.45);background:rgba(20,14,15,.95);color:#d8c9b6}
+.pm .pm-btns button.pri{border-color:rgba(210,90,66,.75);background:linear-gradient(90deg,rgba(84,18,18,.95),rgba(34,10,12,.96));color:#f6e4cc}
+.pm .pm-btns button:hover{transform:translateY(-1px)}
+
+/* ---------- 封面屏 ---------- */
+.coverpage{position:fixed;inset:0;z-index:56;display:flex;align-items:center;justify-content:center;
+  background:#040304;cursor:pointer;transition:opacity .75s ease}
+.coverpage.gone{opacity:0;pointer-events:none}
+.coverpage img{width:100%;height:100%;object-fit:contain;display:block}
+.cp-hint{position:absolute;left:0;right:0;bottom:2.2%;text-align:center;font-family:var(--ui);
+  font-size:10px;letter-spacing:.44em;color:#9d8371;text-shadow:0 0 12px #000;animation:cpb 2.6s ease-in-out infinite}
+@keyframes cpb{0%,100%{opacity:.42}50%{opacity:.95}}
+
+/* ---------- 人物档案 ---------- */
+#profiles{position:fixed;inset:0;z-index:72;display:none;overflow-y:auto;overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 50% 0%,#150b0b 0%,#0a0708 42%,#040304 100%)}
+#profiles.show{display:block;animation:pfin .4s ease-out}
+@keyframes pfin{from{opacity:0}to{opacity:1}}
+.pf-hd{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:14px;
+  padding:14px 20px;background:linear-gradient(180deg,rgba(7,5,6,.97),rgba(7,5,6,.82) 70%,transparent);
+  border-bottom:1px solid rgba(150,90,80,.18)}
+.pf-hd h2{font-family:'Noto Serif SC';font-weight:700;font-size:15px;letter-spacing:.34em;color:#e3d8c6;margin:0}
+.pf-hd h2 em{font-style:normal;font-family:var(--ui);font-size:9.5px;letter-spacing:.2em;color:#7d6a5b;margin-left:10px}
+.pf-body{max-width:1080px;margin:0 auto;padding:6px 20px 90px}
+.pf-card{display:flex;gap:clamp(14px,3vw,26px);padding:26px 0 28px;border-bottom:1px solid rgba(130,95,85,.2)}
+.pf-card:last-child{border-bottom:none}
+.pfpic{width:clamp(112px,26vw,252px);flex:none;aspect-ratio:3/4;object-fit:cover;object-position:center 6%;
+  filter:contrast(1.06) saturate(.92) brightness(.94);border:1px solid rgba(155,112,96,.32);
+  box-shadow:0 0 46px rgba(140,18,18,.2),inset 0 0 40px rgba(0,0,0,.5)}
+.pfinfo{flex:1;min-width:0}
+.pfname{font-family:'Noto Serif SC';font-size:clamp(17px,2.4vw,21px);letter-spacing:.16em;line-height:1.4}
+.pfname i{font-style:normal;font-family:var(--ui);font-size:9.5px;letter-spacing:.2em;color:#a2907c;
+  border:1px solid rgba(150,115,95,.35);padding:1.5px 7px;margin-left:9px;vertical-align:middle}
+.pfquote{margin:9px 0 12px;padding-left:11px;border-left:2px solid rgba(180,55,45,.55);
+  font-family:'Noto Serif SC';font-size:13px;line-height:1.85;color:#c9b6a0;font-style:italic}
+.pfl{display:flex;gap:10px;padding:3.5px 0;font-size:12.5px;line-height:1.9;color:#a89684;
+  font-family:'Noto Sans SC','Noto Serif SC',system-ui,sans-serif}
+.pfl b{flex:none;width:34px;font-family:'Noto Serif SC';font-weight:600;font-size:11.5px;letter-spacing:.14em;color:#8d6d5c}
+.pfl span{flex:1;min-width:0}
+.pfl.crack b{color:#b64a3c}
+.pfl.crack span{color:#c58a80}
+.pf-note{margin:26px auto 0;max-width:1080px;padding:0 20px;
+  font-family:var(--ui);font-size:10.5px;line-height:2;letter-spacing:.12em;color:#6d6157}
+@media (max-width:520px){
+  .pf-card{flex-direction:row;padding:18px 0 20px}
+  .pfpic{width:96px}
+  .pfl{font-size:11.5px;line-height:1.8}
+  .pfl b{width:28px;font-size:10.5px}
+  .pfquote{font-size:11.5px;margin:7px 0 9px}
+}
+
+/* ---------- 特效 ---------- */
+#fxfl{position:absolute;inset:0;z-index:44;pointer-events:none;background:radial-gradient(circle,rgba(190,20,20,.45),rgba(80,0,0,.15));opacity:0}
+#fxfl.on{animation:redf .55s ease-out}
+@keyframes redf{0%{opacity:0}12%{opacity:.9}100%{opacity:0}}
+body.shake #stage{animation:shk .5s}
+@keyframes shk{0%,100%{transform:translate(0)}12%{transform:translate(-6px,3px)}26%{transform:translate(5px,-4px)}45%{transform:translate(-4px,-2px)}66%{transform:translate(4px,3px)}82%{transform:translate(-2px,1px)}}
+.gl{position:absolute;inset:0;z-index:43;pointer-events:none;opacity:0;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.09) 0 2px,transparent 2px 7px);mix-blend-mode:screen}
+.gl.on{animation:glb .28s steps(2) 2}
+@keyframes glb{0%{opacity:.55;transform:translateY(0)}50%{opacity:.15;transform:translateY(-3px)}100%{opacity:0;transform:translateY(2px)}}
+.toast{position:absolute;left:50%;top:calc(92px + 6vh);transform:translateX(-50%);z-index:41;
+  font-family:var(--ui);font-size:11.5px;letter-spacing:.14em;color:#e8d3b8;background:rgba(30,10,10,.92);
+  border:1px solid rgba(190,70,58,.6);padding:9px 18px;opacity:0;transition:.4s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+
+@media (min-width:900px){
+  .portrait{height:80%;margin-left:0;margin-bottom:15vh;max-height:860px}
+  .dlg,.choices{width:min(1040px,92vw)}
+}
+@media (max-width:640px){
+  .hud{padding:10px 12px}
+  .chap b{font-size:15px}
+  .portrait{height:70%;margin-bottom:22vh}
+  .nametag{bottom:0}
+  .dlgbox{padding:16px 16px 20px;min-height:120px}
+  .opt{padding:12px 13px;gap:10px}
+  .crowd .ci{width:52px}
+  .tmenu button{font-size:13.5px}
+  .topbtns{margin-left:6px;gap:5px}
+  .tbtn{padding:6px 8px;font-size:10px}
+}
+@media (max-height:620px){.portrait{height:64%;margin-bottom:24vh}.crowd{bottom:30vh}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"></div>
+  <div class="bgveil"></div>
+  <div class="grain"></div>
+  <div class="scan"></div>
+  <div class="bloodedge"></div>
+
+  <div class="hud">
+    <div class="chap" id="chapLine">CHAPTER<b id="chapName">序 · 苏醒</b></div>
+    <div class="topbtns">
+      <button class="tbtn" id="btnPanel">好感 · 线索</button>
+      <button class="tbtn" id="btnWho">人物</button>
+      <button class="tbtn" id="btnSound">声音</button>
+      <button class="tbtn" id="btnHome">标题</button>
+    </div>
+    <div class="sanity">
+      <div class="candle"><div class="flame" id="flameEl"></div><div class="wax"></div></div>
+      <div class="sanlabel">理智<b id="sanNum">100</b></div>
+    </div>
+  </div>
+
+  <div class="stage-mid">
+    <div class="portrait" id="portrait"><img id="pimg" alt=""><div class="nametag" id="ptag"></div></div>
+  </div>
+  <div class="crowd" id="crowd"></div>
+
+  <div class="dlg" id="dlg">
+    <div class="dlgbox" id="dlgbox">
+      <div class="spk" id="spk">叙述</div>
+      <div class="txt" id="txt"></div>
+      <div class="hint" id="hint">TAP ▸</div>
+    </div>
+  </div>
+
+  <div class="choices" id="choices"></div>
+  <div class="card" id="card"><div class="cn" id="cardCn">CHAPTER I</div><div class="ct" id="cardCt">醒于囚室</div><div class="cl"></div><div class="cs" id="cardCs">点击继续</div></div>
+  <div class="verdict" id="verdict">
+    <div class="vtitle">THE VERDICT · 终局审判</div>
+    <div class="vh">把刀交给谁</div>
+    <div class="vsub" id="vsub">好感最高者，是系统认定的真丈夫；疑点却可能出卖他。</div>
+    <div class="vlist" id="vlist"></div>
+    <div class="vabandon" id="vabandon">我谁都不选 —— 放弃这次裁决</div>
+  </div>
+  <div class="ending" id="ending">
+    <div class="etype" id="etype"></div>
+    <div class="ename" id="ename"></div>
+    <div class="ewho" id="ewho"></div>
+    <div class="etext" id="etext"></div>
+    <div class="ebtns">
+      <button class="ebtn" id="btnAgain">重新开局</button>
+      <button class="ebtn" id="btnGal">结局图鉴</button>
+    </div>
+    <div class="estats" id="estats"></div>
+  </div>
+
+  <div class="drawer" id="drawer">
+    <div class="dwrap">
+      <div class="dh"><h2>好感 · 疑点 · 线索</h2><button class="tbtn" id="btnClose">关闭</button></div>
+      <div id="plist"></div>
+      <div class="dh" style="margin-top:28px"><h2>已获线索</h2></div>
+      <div id="clist"></div>
+    </div>
+  </div>
+
+  <div class="coverpage" id="coverPage">
+    <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BU0HbZWpOoKuxpxz3ywcZY47nhe" alt="五夫伪相 封面">
+    <div class="cp-hint">TAP TO ENTER</div>
+  </div>
+
+  <div class="title" id="title">
+    <div class="tk">MASKED HOUSEBANDS</div>
+    <h1 class="tmain">五夫<span>伪相</span></h1>
+    <div class="tsub">你失忆了 · 五个丈夫 · 只有一个是真的</div>
+    <div class="tline"></div>
+    <div class="tmenu">
+      <button id="btnStart">开始游戏</button>
+      <button id="btnCont">继续上次</button>
+      <button id="btnHow">玩法说明</button>
+      <button id="btnProfiles">人物档案</button>
+      <button id="btnHidden">隐藏线</button>
+      <button id="btnGallery">结局图鉴</button>
+    </div>
+    <div class="tfoot">本作含惊悚演出与心理压迫描写 · 可在游玩中随时调低画面抖动</div>
+  </div>
+
+  <div class="profiles" id="profiles">
+    <div class="pf-hd"><h2>人物档案<em>FIVE HOUSBANDS</em></h2><button class="tbtn" id="pfClose">关闭</button></div>
+    <div class="pf-body" id="pfbody"></div>
+    <div class="pf-note">发色与衣装只作辨识，别拿它们当证据——他们每天都在你睡着的四个小时里，把自己重新打扮成你记忆中的那一个。</div>
+  </div>
+
+  <div class="hidden" id="hidden">
+    <div class="hd-hd"><h2>隐藏线<em>SECRET ROUTES</em></h2><button class="tbtn" id="hdClose">关闭</button></div>
+    <div class="hd-body">
+      <div class="hd-bar">
+        <p>五条隐藏线记载了「失忆之前」的真相<br>单条 ¥3 · 全部解锁 ¥12</p>
+        <button class="hd-all" id="hdUnlockAll">支付宝解锁全部</button>
+      </div>
+      <div id="hdList"></div>
+    </div>
+  </div>
+
+  <div id="payModal">
+    <div class="pm">
+      <h3 id="pmTitle">解锁隐藏线</h3>
+      <div class="pm-s" id="pmSub">ALIPAY · AI 付</div>
+      <div class="pm-row"><span>商品</span><b id="pmItem">—</b></div>
+      <div class="pm-row"><span>订单号</span><b id="pmOrder">—</b></div>
+      <div class="pm-price" id="pmPrice">¥0.00</div>
+      <div class="pm-note" id="pmNote">支付宝支付通道尚未接入：填写商户应用 appId、应用公钥后即可生成真实订单并拉起收银台。当前可用解锁码激活内容预览。</div>
+      <input id="pmCode" placeholder="输入解锁码（演示：WUFU-2026）" autocomplete="off">
+      <div class="pm-btns">
+        <button id="pmCancel">取消</button>
+        <button class="pri" id="pmOk">确认解锁</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fxfl"></div>
+  <div class="gl" id="glayer"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* =========================================================
+   0. 基础常量
+   ========================================================= */
+var IMG = {
+  shen:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B5pnbNqzhovJzgx90r6cIqnWnAg',
+  lu:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PR9cbXAPoo1eL7x1eR2cYPZMnZT',
+  jiang:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QLdubPaK2ouCxwxazJKcb2DjnGg',
+  gu:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Auo1b8AANorIvrxQzfPc7a8zni4',
+  pei:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AaxVbxrgYorGAWxtr4gcnYIInkg',
+  hall:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ba2jbPdnEoLWtQxwk8dcMBC0n9d'
+};
+var C = {
+  shen:{name:'沈烬', tag:'病娇', col:'#c0575b', img:IMG.shen, sp:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ivs3bBd5JoAzDWxSn1IcwaVFn9g'},
+  lu:{name:'陆栖迟', tag:'阴湿', col:'#7fa0b2', img:IMG.lu, sp:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OJX5bkg39ocobIx7cfycNt1QnTg'},
+  jiang:{name:'江妄', tag:'傲娇', col:'#d99a4e', img:IMG.jiang, sp:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KlfqbK1c3orrrWxP3PZczsK1nUg'},
+  gu:{name:'顾砚辞', tag:'白切黑', col:'#c9c2a0', img:IMG.gu, sp:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SI1zbetZyonoQSxoDKUcROCNnfh'},
+  pei:{name:'裴砚舟', tag:'重力系', col:'#93a8d6', img:IMG.pei, sp:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WoWMb6pKwoRvsYxCGbAcCjRenXf'}
+};
+var KEYS = ['shen','lu','jiang','gu','pei'];
+
+/* 章节场景底图（16:9） */
+var SCENE = {
+ 1:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OkJLbM60Rou2oFx4CA4ciyJknid',
+ 2:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FiFfb0Bc1o1MNyxvBGJcC7AHnPQ',
+ 3:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GdfcbX8y9ofcbkx561wcx124n2c',
+ 4:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QLRUbF11zo3TU2xG40pcqkTunGP',
+ 5:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QtzJbhrxvoXj2ixgv0RcXGo0nUc',
+ 6:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C4cFbu0Klo15vzx8KwWc4NZSnWh',
+ 7:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V5O3betzToE19DxaKZQcht3RnKm',
+ 8:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JPlfbJc6koEEcixucwCcidXZnpp',
+ 9:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LtWWbIXgioFkDKxfoU0cc4cSnbg',
+ 10:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KPeWbxTjVoVDKMxnpXNcrcfnnNe'
+};
+
+/* 人物档案：外形设定（与立绘一致） */
+var PROFILE = {
+  shen:{q:'别把眼睛移开。你一移开，我就不知道自己还是不是人了。',
+    rows:[['发','暗酒红微卷中长发，额前一缕垂下来遮住半只眉眼；灯下是湿的，暗处像凝住的血。'],
+          ['眼','眼底泛着一层不正常的红，瞳色偏血金；看你时瞳孔是定点不动的，像已经把你钉在原处。'],
+          ['骨相','窄长脸、下颌线锋利、唇色偏薄偏冷；颈侧有黑色藤蔓状的纹路，安静时会慢慢退回去。'],
+          ['衣着','黑丝绒西装外套、黑衬衫、暗酒红领带；领带结永远一丝不乱——失控前一秒，他会先整理领带。'],
+          ['破绽','情绪过载时藤纹从颈侧爬到颌角；嫉妒时影子会自己朝你的方向倾过去。'],
+          ['气息','檀香混着铁锈味；说话很轻，尾音永远带笑，呼吸贴得很近。'],
+          ['声线','低而柔，句尾上挑，像在哄人，也像在数你还能活多久。']]},
+  lu:{q:'你身上有别人的味道。……没关系，我不擦掉，我记着。',
+    rows:[['发','湿黑短发垂在额前，发梢滴水，鬓角贴住颧骨；像刚从雨里走进来，也像从没走出去过。'],
+          ['眼','眼窝深、上眼睑压得低，瞳色近于无光的黑；他不眨眼，你数不清他看了你多久。'],
+          ['骨相','极白、近乎透明的皮肤，颧骨清瘦，颈线细长；唇是干的，只有中心一点血色。'],
+          ['衣着','黑风衣敞着、白衬衫不打领带，袖口湿了一截；衣摆上一直有墙灰。'],
+          ['破绽','影子比他本人慢半拍；灯暗下去时，墙上的影子里会多出几根细长的东西，慢慢伸向你的脚边。'],
+          ['气息','霉味、石灰和冷水；他从不站在你面前，永远贴在你侧后方半步。'],
+          ['声线','气声重、几乎听不见尾音，像话是从墙缝里渗出来的。']]},
+  jiang:{q:'谁准你看他的？……我、我又不是在意。',
+    rows:[['发','深棕偏黑、蓬松微乱，前额碎发盖住眉；被人盯着看时会下意识抓一把头发。'],
+          ['眼','眼尾发红，瞳色偏暗红，瞪人时凶，被看回去就躲；耳尖先红，眼睛后红。'],
+          ['骨相','少年气，脸窄唇薄、唇角微微上翘，下颌还带着没长开的锐利。'],
+          ['衣着','黑西装马甲套白衬衫，酒红领带（打歪三次又重打的地方留着褶），袖扣只戴了一边。'],
+          ['破绽','撒谎时先眨眼，第二下就开始咬下唇；紧张会把袖子攥出褶，事后假装什么都没发生。'],
+          ['气息','薄荷和一点冷烟草；嘴上说着“随便”，手已经把外套递到你肩上。'],
+          ['声线','音色偏低但容易破音，急了会把一个字连说三遍。']]},
+  gu:{q:'我这样的人只对你好，是不是更可怕一点？',
+    rows:[['发','浅金色顺直短发，发缝分得极整齐，发梢收在耳后；一根都不许乱。'],
+          ['眼','浅色瞳孔，在金丝框眼镜后面喜气洋洋地弯着；镜片一反光，情绪就从里面消失了。'],
+          ['骨相','轮廓柔和、皮肤透亮，笑起来有浅梨涡；这笑能维持很久，久到你开始怀疑。'],
+          ['衣着','黑燕尾配黑领结、纯白衬衫，口袋巾折成三角；白手套从不摘，握手也不摘。'],
+          ['破绽','情绪切换时笑先到、眼神后到，中间那半秒是空的；手套下的手有过分整齐的伤。'],
+          ['气息','雪松、白兰地和一点消毒水；他说“没关系”的时候，通常已经替你决定了什么。'],
+          ['声线','温润礼貌、语速匀速，永远用敬语，也永远不回答反问。']]},
+  pei:{q:'重力压着我的时候，我是站着的。你站不住，可以靠过来。',
+    rows:[['发','近乎纯白的短发，冷光下发青，发根是浅灰；风一吹像纸一样散。'],
+          ['眼','冰灰蓝，瞳孔边缘有一圈更浅的环；看他时像被重物轻轻压住，动不了，也不想动。'],
+          ['骨相','骨相冷硬消瘦，颈侧青筋隐透；皮肤没有温度，指尖比金属凉。'],
+          ['衣着','白衬衫、黑细领带、黑西装白翻领；永远扣到最上一颗，像在抵抗什么。'],
+          ['破绽','他站过的地方灰会往下沉；杯里的水会凹出一个小坑；情绪激动时，周围的东西会无声地往下压。'],
+          ['气息','冷雨、铁和臭氧；他走近时，你的耳膜会微微发闷。'],
+          ['声线','很轻、很慢，像每个字都要先压过什么才浮得上来。']]}
+};
+
+/* 隐藏线：付费解锁内容（失忆之前的真相） */
+var HIDDEN = {
+ shen:{title:'第七次整理领带', sub:'沈烬 · 隐藏线', price:3, pages:[
+  '你躺在这张床上，是第七次。前六次，你都在同一个清晨睁开眼，问同一句：我在哪里。',
+  '衣柜最底层有六个丝绒小盒，每个盒里躺着一枚同款领带夹。前六个「你」，都在第三十一天死在他没能忍住的那一秒——他数得很清楚，一秒不差。',
+  '他不是天生的东西。三年前的雨夜，他的妻子在楼梯口滑倒，他没接住。他在废墟里跪了整夜，巢穴给了他一个条件：留下来，学着成为别人记忆里的丈夫。',
+  '他学会了整理领带。指腹抵住领结往上一推，那个动作能压住本能三秒——三秒，刚好够他把藤蔓收回袖口。所以他的领带永远一丝不乱；他一乱，你就没了。',
+  '第七枚领带夹是空的。他把它放在你掌心，说：等你回来，我再别上。',
+  '今天他第一次没有笑。他跪在床边，把脸埋进你的被子，声音闷得几乎听不见：这次别死，我只要这一年。'
+ ]},
+ lu:{title:'水底的名字', sub:'陆栖迟 · 隐藏线', price:3, pages:[
+  '他没有名字。墙里的水脉生了他，他只会模仿声音，学不会称呼。',
+  '名字是从一封没寄出的信上读来的。池底泡着一个女孩，口袋里揣着写给你的信，开头只有两个字。他把那两个字读了一百遍，读到水都记住了，才敢用在嘴边。',
+  '他每天只做一件事：让你保持干燥。他让水汽绕着你走，代价是自己一寸一寸地化掉。浴室的毛巾永远是干的，因为他先替你吸走了所有的水。',
+  '你问他为什么身上总在滴。他说下雨。可那天房子外面没有雨，一滴也没有。',
+  '他把你的毛巾藏了起来——上面有他化掉的水。他怕你闻出来，怕你知道他正在变薄。',
+  '他知道自己熬不过这个冬天。所以他从不开口要你选他，只在你停下脚步的那两秒里，站得离你近一点。'
+ ]},
+ jiang:{title:'我在装作不知道', sub:'江妄 · 隐藏线', price:3, pages:[
+  '他是这栋房子里唯一的人。那年十七岁，进宅是为了找失踪的哥哥。',
+  '巢穴跟他签了契约：做第五个丈夫，替它骗你留下，换他哥哥的骨灰回家。他签的时候手抖得连笔都握不住。',
+  '他第一夜就知道了谁是真的。规则写得很死——真身不会主动伤你。那晚你的手被碎片划破，只有一个人本能地挡在你前面。他看见了。',
+  '所以他把话讲得乱七八糟，故意说漏嘴，故意让自己看起来最可疑。他不是在争，他是在替你把自己划掉。',
+  '他怕疼，怕死。夜里会缩在储物间发抖，咬着袖子不出声，第二天照样骂你乱跑。',
+  '那句「别选我」，他说得很轻。像怕被你听见，又像怕你没听见。'
+ ]},
+ gu:{title:'第十一版剧本', sub:'顾砚辞 · 隐藏线', price:3, pages:[
+  '他是拟态，最高阶的那一种。拟态没有脸，只有剧本。',
+  '前十版都失败了。第一版学温柔，你说假；第四版学强硬，你怕他；第七版学可怜，你哭了，可还是把手从他手里抽走。',
+  '第十一版，他决定不再演。他摘下眼镜，坐在你面前，平静地说：我是怪物。',
+  '那是他第一次真的慌。因为拟态不会心跳——可他说完那句话之后，胸口某个位置空了。空，是他学过的词里最陌生的一个。',
+  '他把第十一版藏了起来。次品会被回收，回收的方式是拆开；他宁愿继续演那十版，也不想被拆开时，让你看见里面什么都没有。',
+  '他仍然每天笑，弧度一分不变。只有在你睡着以后，他才敢把那半秒的空隙露出来——很短，像忘了补的一针。'
+ ]},
+ pei:{title:'我压着的那栋房子', sub:'裴砚舟 · 隐藏线', price:3, pages:[
+  '三年前这栋房子塌过一次。梁落下来的时候，你在下面。他没接住。',
+  '他用手托住了那一秒，从此这一秒再没过去。房子停在塌到一半的样子，雨停在落下一半的空中，你的呼吸停在胸口。',
+  '他每天扛着整栋房子的重量，所以话少、皮肤冷、指尖比金属凉。重量压着人，人也压着话。',
+  '你问他要不要放下。他说放下就结束了。',
+  '他不让你去地下室，不是怕你看见怪物，是怕你看见梁下的自己——他一直在那儿，用一只手举着天花板。',
+  '他是唯一不需要你选的人。他只想你别抬头，别想起那一天。'
+ ]}
+};
+
+/* 支付配置：mode='demo' 用解锁码预览；接入支付宝后改 'live' 并填 apiBase */
+var PAY = {mode:'demo', priceOne:3, priceAll:12, demoCode:'WUFU-2026', apiBase:'', appId:''};
+var UNLOCK = (function(){ try{ return JSON.parse(localStorage.getItem('wfw_unlock')||'[]'); }catch(e){ return []; } })();
+function isUnlocked(k){ return UNLOCK.indexOf('all')>=0 || UNLOCK.indexOf(k)>=0; }
+function saveUnlock(){ try{ localStorage.setItem('wfw_unlock', JSON.stringify(UNLOCK)); }catch(e){} }
+var paySku = null;
+
+var CLUES = {
+  shen1:'沈烬·一｜情绪波动时，颈侧皮肤下会浮现细密的黑色藤蔓纹路。',
+  shen2:'沈烬·二｜激动时藤纹会大面积爬上脖颈，他立刻用袖口遮住。',
+  shen3:'沈烬·三｜极度嫉妒时藤纹持续显现，他自己收不回去。',
+  shen4:'沈烬·四｜完全失控时藤纹蔓延到面部——是怪物本体的印记。',
+  lu1:'陆栖迟·一｜影子轮廓不稳定，偶尔会多出几根细长的触手。',
+  lu2:'陆栖迟·二｜他碰过的纸质物件会很快受潮、融化。',
+  lu3:'陆栖迟·三｜靠近巢穴，影子的畸变就藏不住了。',
+  lu4:'陆栖迟·四｜力量失控时触手收不回去，本体是阴影里的水生之物。',
+  jiang1:'江妄·一｜真身害羞会耳尖发红，这种细微情绪无法被复刻。',
+  jiang2:'江妄·二｜他紧张时的慌乱是真的，不会僵硬地发怒。',
+  jiang3:'江妄·三｜恐惧时会有生理反应——心跳、呼吸、手抖。',
+  jiang4:'江妄·四｜没有异能，只能靠肉身挡，受伤会产生真实痛感。',
+  gu1:'顾砚辞·一｜笑容模板化，情绪缺少自然的起伏。',
+  gu2:'顾砚辞·二｜擅长用"证据"引导你的判断，话术带诱导性。',
+  gu3:'顾砚辞·三｜遭遇恐怖刺激时没有本能的恐惧反应。',
+  gu4:'顾砚辞·四｜危险来时优先自保，全部情绪都是演出来的。',
+  pei1:'裴砚舟·一｜真身操控重力只有轻微空气震颤，不会扭曲空间。',
+  pei2:'裴砚舟·二｜真身操控重力不会损伤周边物品，力量稳定。',
+  pei3:'裴砚舟·三｜真身的重力场稳定，不会带来刺耳的低频嗡鸣。',
+  pei4:'裴砚舟·四｜仿造的重力屏障在核心面前一定出现空间撕裂音。',
+  shenH:'沈烬·隐｜本源冲刷下藤纹全开，可他的执念仍压在本能之上。',
+  luH:'陆栖迟·隐｜他是巢穴原生的水影，本能催他吞噬，他能靠意志压住。',
+  jiangH:'江妄·隐｜本源只给他带来真实的痛，催不出任何畸变。',
+  guH:'顾砚辞·隐｜高阶拟态能藏住外在畸变，藏不住"没有本能情绪"。',
+  peiH:'裴砚舟·隐｜真身重力与本源同根，却不受本源支配。',
+  c_ring:'通用｜抽屉里的对戒盒：五枚同款戒指，尺寸各不相同。',
+  c_house:'通用｜宅邸结构图：有一间上了锁的密室，门在走廊尽头。',
+  c_rule:'通用｜密室的日记：怪物靠模仿爱人、以信任为食。'
+};
+
+/* =========================================================
+   1. 剧情数据
+   ========================================================= */
+var CH = [
+/* ---------------- 第一章 ---------------- */
+{
+ n:1, title:'醒于囚室', sub:'I',
+ lines:[
+  {s:'narr', t:'你在丝绒大床上睁开眼。钝痛钉在太阳穴，记忆是一片干净的白。'},
+  {s:'narr', t:'暗红壁灯每隔两秒闪烁一次。窗帘死死拉合，门锁从外面扣死。窗框上爬着一缕黑色水渍，正安静地往下淌。'},
+  {s:'narr', t:'五道修长的身影围在床边，安静地注视刚刚苏醒的你。他们都好看得不像真人。', fx:'glitch', san:-1},
+  {s:'shen', t:'“醒了？别怕，我在这里。”他指尖停在你脸颊半寸之外，像怕碰碎你，“我是你的丈夫，沈烬。”'},
+  {s:'narr', t:'高领针织把他裹得很紧，可你还是看见他颈侧皮肤下，有一闪而过的细密黑色纹路。'},
+  {s:'lu', t:'门框的阴影里站出来一个人，衣料是潮的，发梢挂着水珠。“陆栖迟。也是你的丈夫。累的话，可以先看着我。”'},
+  {s:'narr', t:'他没有走近，只是长长久久地凝望你，身后的影子在灯下微微拉长。'},
+  {s:'jiang', t:'“喂，别呆呆盯着我们看。”短发少年别开半张脸，耳尖已经红了，“我叫江妄。我是你老公……别给我添麻烦。”'},
+  {s:'gu', t:'“先不要紧张，失忆会让人恐慌，我明白。”眼镜后的杏眼弯起，梨涡浅浅，“我是顾砚辞。有任何疑问都可以问我。”'},
+  {s:'pei', t:'最后一个人没说话，只是抬了抬指尖。摇晃欲坠的吊灯骤然悬停在半空，空气轻微一颤。“裴砚舟。这里不安全，我可以护住你。”'},
+  {s:'narr', t:'门缝里的黑色水渍继续向内蔓延，在地毯上晕开不规则的痕迹。'}
+ ],
+ choice:{
+  q:'五个人都在等你先看向谁。',
+  opts:[
+   {t:'看向沈烬，允许他碰你的脸颊', a:{shen:12}, t_:4, out:[
+     {s:'shen', t:'他的指尖贴上来，凉，稳，带着一点不易察觉的颤。“太好了……你愿意靠近我。”'},
+     {s:'narr', t:'身后四道目光同时落到那只手上。江妄嗤了一声别过头，陆栖迟的眼神沉了下去。'}
+   ]},
+   {t:'看向阴影里的陆栖迟，问他是不是一直守在这里', a:{lu:12}, t_:4, out:[
+     {s:'lu', t:'他缓慢地眨了一下眼，潮湿的眼底泛起一点微光。“是。我一直在。”'},
+     {s:'narr', t:'他往前踏出一步，影子跟着挪动，比你想象中慢半拍。'}
+   ]},
+   {t:'看向江妄，反问他刚才是不是在担心你', a:{jiang:12}, t_:5, out:[
+     {s:'jiang', t:'耳尖瞬间爆红。“谁、谁担心你了！别自作多情！”可他的身体没有后退，反而更近了一点。'},
+     {s:'narr', t:'沈烬温柔的笑意淡了几分，陆栖迟沉默地盯着他。'}
+   ]},
+   {t:'看向顾砚辞，请他帮你理清眼下的状况', a:{gu:12}, t_:3, out:[
+     {s:'gu', t:'“当然可以。”他条理清晰地复述那套说辞，每一句都温和得无可挑剔，悄悄把你往“信任他”的方向推。'},
+     {s:'narr', t:'江妄小声嘀咕了一句“就他会装好人”。'}
+   ]},
+   {t:'看向裴砚舟，问他刚刚那盏吊灯是怎么回事', a:{pei:12}, t_:3, out:[
+     {s:'pei', t:'“重力。与生俱来，只有我能用。”他说得很短，像在陈述天气。'},
+     {s:'narr', t:'顾砚辞微笑不语，眼镜反光遮住了他的眼睛。'}
+   ]},
+   {t:'谁都不选，缩回被子里，拒绝所有人靠近', a:{shen:-3,lu:-3,jiang:-3,gu:-3,pei:-3}, t_:7, s:-7, out:[
+     {s:'narr', t:'五个人同时安静下来。空气绷成一根弦。你听见有人在极轻地叹气，却分不清是谁。'}
+   ]}
+  ]
+ }
+},
+/* ---------------- 第二章 ---------------- */
+{
+ n:2, title:'独处邀约', sub:'II',
+ lines:[
+  {s:'narr', t:'一夜浅眠。壁灯的闪烁慢下来，这栋房子却始终锁着，没有一道门能出去。'},
+  {s:'narr', t:'天亮后，五个人轮番到卧室门口，向你发出单独相处的邀请。你知道，答应谁，就是把自己的倾向写给所有人看。'},
+  {s:'shen', t:'“留在卧室陪我吧，只有我们两个人。”温水递到你手边，他的手指有意无意蹭过你的手背，“我记着你以前很喜欢靠在我怀里。”'},
+  {s:'narr', t:'他讲的那些回忆碎、浅、没有细节。你一追问，他就轻轻抚你的头发：“等你慢慢想起来，好不好。”'},
+  {s:'lu', t:'“后院花房。那里长着你以前喜欢的花，很安静，没有别人打扰。”他身上的水汽比昨天更重。'},
+  {s:'jiang', t:'“书房有干净的水，还有旧书。”他拉链拉到一半，语气硬邦邦的，“不是我想陪你！是怕你乱跑碰到危险！”'},
+  {s:'gu', t:'“茶泡好了，是你从前常喝的那款。我们可以慢慢聊，我帮你分辨这栋房子里的危险。”'},
+  {s:'pei', t:'“悬空回廊。”他言简意赅，“我让水珠浮起来给你看。那里视野开阔，我能第一时间察觉危险。”'},
+  {s:'narr', t:'五扇门同时开着。你只能走进其中一扇。'}
+ ],
+ choice:{
+  q:'你接受了谁的邀约？',
+  opts:[
+   {t:'留在卧室，陪沈烬', a:{shen:18}, d:{shen:4}, t_:6, s:-3, c:'shen1', out:[
+     {s:'shen', t:'他把门轻轻关上，反锁的声音轻得像叹息。你被圈在他怀里，听他讲那些前后对不上的往事。'},
+     {s:'narr', t:'床头柜底下，几缕细黑的藤蔓印记一闪而过。你问他记不记得某个细节，他笑着说：“你失忆了，记混了。”', fx:'glitch'},
+     {s:'narr', t:'门外传来江妄的声音：“沈烬！你别把人锁在里面！”'}
+   ]},
+   {t:'去后院花房，陪陆栖迟', a:{lu:18}, d:{lu:4}, t_:6, s:-4, c:'lu1', out:[
+     {s:'narr', t:'花房的空气湿得能拧出水，墙面凝着水珠，花叶边缘发黑，花瓣融成黏稠的深色汁液。'},
+     {s:'lu', t:'他摘了一朵潮湿的深色野花递给你，没有说话。'},
+     {s:'narr', t:'你低头时，余光看见他投在泥土上的影子多出几根细长的触手状虚影，转瞬消失。'}
+   ]},
+   {t:'去书房，陪江妄', a:{jiang:18}, d:{jiang:4}, t_:7, s:-3, c:'jiang1', out:[
+     {s:'jiang', t:'一路走在前面，嘴上嫌你慢，却先把挡路的杂物挪开了，把干净的水杯推到你面前。'},
+     {s:'narr', t:'翻书时他忽然别开脸，耳尖红透。这慌乱太真了，不像演的。'},
+     {s:'narr', t:'书页缝隙里有暗红痕迹渗出，把字迹洇成一团。'}
+   ]},
+   {t:'去客厅，陪顾砚辞喝茶', a:{gu:18}, d:{gu:4}, t_:5, s:-2, c:'gu1', out:[
+     {s:'gu', t:'“沈烬的情绪太不稳，陆栖迟身上的水汽也奇怪。”他一条一条帮你分析别人，“你要小心。”'},
+     {s:'narr', t:'你注意到他从坐下到现在，笑的弧度一分都没变过——连茶杯烫到手时也没有。'}
+   ]},
+   {t:'去悬空回廊，陪裴砚舟', a:{pei:18}, d:{pei:4}, t_:5, s:-3, c:'pei1', out:[
+     {s:'pei', t:'他抬手，水珠与花瓣在你眼前缓慢旋转，浮成一小片星图。'},
+     {s:'narr', t:'你盯着空气看——只有柔和轻微的震颤，没有杂音，没有扭曲。栏杆晃了晃，被他一句话没说完就压住了。'}
+   ]},
+   {t:'把五扇门都关上，一个人留在卧室', a:{shen:-5,lu:-5,jiang:-5,gu:-5,pei:-5}, t_:10, s:-7, out:[
+     {s:'narr', t:'门外走廊里，他们低声试探、争执。声音压得很低，却一句也没停。'}
+   ]}
+  ]
+ }
+},
+/* ---------------- 第三章 ---------------- */
+{
+ n:3, title:'旧影残照', sub:'III',
+ lines:[
+  {s:'narr', t:'第二天的空气变了。五个人还是那副温柔模样，可对话的缝隙里全是试探。'},
+  {s:'gu', t:'“储物间里有你过去的东西。也许能唤醒你的记忆。”他走在最前，姿态从容得像主人。'},
+  {s:'narr', t:'储物间积着厚灰，铁锈和陈纸的味道混在一起。他从最里面拖出一只锈蚀的木箱。'},
+  {s:'narr', t:'箱子里躺着一本皮质相册。'},
+  {s:'narr', t:'翻开第一页，你的心脏就沉了下去——照片里确实是你和一个男人相拥，但所有照片上男人的脸都被腐蚀、融成一团模糊的色块，看不清是谁。', fx:'glitch', san:-3},
+  {s:'shen', t:'“是我们。”他呼吸变急，伸手想把你揽进怀里，“是别的怪物弄坏了照片，他们不想让你认出我。”'},
+  {s:'lu', t:'他俯身，湿凉的指尖摩挲着融化的相面，水珠落下去，又晕开一片深色。“照片被污染了，记忆也被污染了。别急着分辨。”'},
+  {s:'jiang', t:'“怎、怎么变成这样了！”他慌乱得手足无措，想碰又不敢碰，“这是我和你的照片，我不会认错！”'},
+  {s:'gu', t:'“损毁是为了干扰你的判断。”他推了推眼镜，“我们可以比对证词，找出撒谎的人。”'},
+  {s:'pei', t:'“照片是假象。”他淡淡开口，目光扫过其余四人的脸，“力量骗不了人。”'},
+  {s:'narr', t:'翻到后半段，空白的纸页上慢慢渗出血色字迹：不要相信所有温柔，里面藏着吃人的东西。'}
+ ],
+ choice:{
+  q:'你把相册交给谁保管？',
+  opts:[
+   {t:'交给沈烬', a:{shen:20}, d:{shen:6}, t_:7, s:-2, c:'shen2', out:[
+     {s:'shen', t:'他把相册紧紧抱在怀里，声音低下来：“我会收好我们的回忆，不会再让它被破坏。”'},
+     {s:'narr', t:'他抱得太用力，脖颈上的黑藤纹路在激动中一闪而过。江妄当场开口：“他刚才脖子上的东西是什么？”'}
+   ]},
+   {t:'交给陆栖迟', a:{lu:20}, d:{lu:6}, t_:7, s:-3, c:'lu2', out:[
+     {s:'lu', t:'相册在他手里停了不到十秒，封面就蒙上一层薄薄的水雾。'},
+     {s:'narr', t:'沈烬立刻伸手去抢：“你会把它泡烂！”两个人在阴影里无声对峙。'}
+   ]},
+   {t:'交给江妄', a:{jiang:20}, d:{jiang:6}, t_:8, s:-2, c:'jiang2', out:[
+     {s:'jiang', t:'“我看好它！别想抢！”他紧张得手都在抖，却把相册护得很紧。'},
+     {s:'narr', t:'顾砚辞在旁轻声点了一句：“他这么容易急，万一失手呢。”'}
+   ]},
+   {t:'交给顾砚辞', a:{gu:20}, d:{gu:6}, t_:6, s:-1, c:'gu2', out:[
+     {s:'gu', t:'他优雅地拭去封面灰尘，承诺逐条比对所有人的证词。'},
+     {s:'narr', t:'别人争吵时，他的笑容始终没变。你忽然觉得那张脸像一张贴得太好的面具。'}
+   ]},
+   {t:'交给裴砚舟', a:{pei:20}, d:{pei:6}, t_:6, s:-2, c:'pei2', out:[
+     {s:'pei', t:'他让相册悬在半空，用重力托着，谁的手都碰不到。'},
+     {s:'narr', t:'“你这样就不怕它摔了？”江妄嘟囔。裴砚舟没答，空气只轻轻震了一下。'}
+   ]},
+   {t:'谁都不给，自己抱着相册', a:{shen:-6,lu:-6,jiang:-6,gu:-6,pei:-6}, t_:12, s:-7, out:[
+     {s:'narr', t:'五道视线落在你怀里的相册上。那一刻你才明白，他们抢的不是照片。'}
+   ]}
+  ]
+ }
+},
+/* ---------------- 第四章 ---------------- */
+{
+ n:4, title:'夜半异响', sub:'IV',
+ lines:[
+  {s:'narr', t:'入夜，整栋房子进入另一种状态。墙里有东西在敲，一下，又一下。', fx:'glitch', san:-3},
+  {s:'narr', t:'管道深处传来持续的水流声，天花板上有重物撞击，混着极细的、听不清词句的低语。'},
+  {s:'narr', t:'你睡不着，推开房门。走廊的灯每隔几步就熄灭一盏，黑暗一段一段地吞掉通道。'},
+  {s:'shen', t:'“是那些怪物在躁动。”他立刻迎上来，把你护在身后，“回卧室，跟我待在一起。我不会让任何东西伤到你。”'},
+  {s:'lu', t:'“水声来自墙体之下。”他站在尽头的阴影里，周身水汽浓重，“这栋房子里面藏着水脉，也是巢穴。”'},
+  {s:'jiang', t:'“大半夜跑出来干什么！”他嘴上骂，身体却已经挡在你身前，“跟紧我，不许乱跑。”'},
+  {s:'gu', t:'“敲击、水流、撞击，来源不一样。”他冷静得像在做题，“大概率不止一个东西在动。我们可以顺着声音溯源。”'},
+  {s:'pei', t:'他悬在半米高处，抬指，撞楼板的石膏板瞬间静止。“空间不稳。跟着我，失控的重物伤不到你。”'}
+ ],
+ choice:{
+  q:'你决定跟着谁走？',
+  opts:[
+   {t:'跟沈烬回卧室，把门反锁', a:{shen:22}, d:{shen:7}, t_:8, s:-3, c:'shen3', out:[
+     {s:'shen', t:'他把你抱在怀里，一遍遍说害怕失去你。门外的脚步声一响，他的手臂就收得更紧。'},
+     {s:'narr', t:'你贴着他的胸口，看见黑藤纹路顺着他的锁骨一路往上爬，收不回去。'}
+   ]},
+   {t:'跟陆栖迟往走廊深处查水声', a:{lu:22}, d:{lu:7}, t_:8, s:-5, c:'lu3', out:[
+     {s:'lu', t:'他走在前面引路，越往里，墙上的水珠越密，冷得刺骨。'},
+     {s:'narr', t:'转过拐角，他的影子在墙上铺出数根细长的触手，扫过一瞬又消失。他好像没有察觉。'}
+   ]},
+   {t:'让江妄陪你一起查', a:{jiang:22}, d:{jiang:7}, t_:9, s:-3, c:'jiang3', out:[
+     {s:'jiang', t:'“你胆子真大。”他嘟囔着，却在每一处响动前先把你按到身后。'},
+     {s:'narr', t:'墙里又敲了一下，他整个人绷紧，呼吸变快，手心是湿的——他确实在怕。'}
+   ]},
+   {t:'跟顾砚辞一起溯源记录', a:{gu:22}, d:{gu:7}, t_:7, s:-2, c:'gu3', out:[
+     {s:'gu', t:'他一路给你分析每一种声音对应的可能，“顺便”提醒你谁最可疑。'},
+     {s:'narr', t:'低语最响的那一瞬，你侧头看他——他的表情完全没变，连瞳孔都没缩一下。'}
+   ]},
+   {t:'跟裴砚舟，让他稳住沿途', a:{pei:22}, d:{pei:7}, t_:7, s:-3, c:'pei3', out:[
+     {s:'narr', t:'所有摇晃、坠落的东西都被他一一压住，悬浮得平稳有序。走到声源，整片区域安静下来。'},
+     {s:'pei', t:'“重力稳住这里了。”他收回手，语气像刚做完一件小事。'}
+   ]},
+   {t:'谁也不跟，自己站在走廊中间听', a:{shen:-7,lu:-7,jiang:-7,gu:-7,pei:-7}, t_:15, s:-7, out:[
+     {s:'narr', t:'五个人分立在黑暗各处，无数视线落在你身上。低语越来越清楚，像是有人在很近的地方念你的名字。', fx:'shake'}
+   ]}
+  ]
+ }
+},
+/* ---------------- 第五章 ---------------- */
+{
+ n:5, title:'裂痕显现', sub:'V',
+ lines:[
+  {s:'narr', t:'清晨，墙上的黑裂痕像活了一样缓慢蠕动，随着某种看不见的呼吸一张一缩。', fx:'shake', san:-4},
+  {s:'narr', t:'缝隙里渗出粘稠的暗红液体，顺着墙淌下来，在地毯上晕开大片污渍。'},
+  {s:'gu', t:'“裂痕越多，怪物越难维持人形。”他提议两人一组，“分头检查，记录裂痕和异变。”'},
+  {s:'shen', t:'“和我一组。”他攥住你的手腕，力道有点重，“我会挡在你前面，不管里面出来什么。”'},
+  {s:'lu', t:'“和我去花房和外墙。”他抬眼看你，“那里裂痕最多。我熟悉阴影，可以把你藏起来。”'},
+  {s:'jiang', t:'“如果找不到搭档……我可以跟你一组！”他挠着后颈，“不是担心你！”'},
+  {s:'pei', t:'“悬空回廊。”他简短地说，“空间最薄，裂痕扰动重力，我稳得住。”'},
+  {s:'narr', t:'你们刚分开没多久，墙体内部爆发出一股力量，直冲过来。'}
+ ],
+ choice:{
+  q:'你和谁组队探查？',
+  opts:[
+   {t:'和沈烬一组', a:{shen:24}, d:{shen:8}, t_:9, s:-7, c:'shen4', out:[
+     {s:'shen', t:'冲击来的那一瞬，他整个背对着危险张开手臂，把你死死圈进怀里。'},
+     {s:'narr', t:'他的皮肤下，黑藤纹路大面积爬上脖颈和侧脸，整整几秒才慢慢退下去，像活物退回皮下。', fx:'glitch'}
+   ]},
+   {t:'和陆栖迟一组', a:{lu:24}, d:{lu:8}, t_:9, s:-7, c:'lu4', out:[
+     {s:'narr', t:'他把你拽进最厚的一层阴影里，暗影像薄膜一样挡在身前。'},
+     {s:'narr', t:'冲击过去很久，他的影子才勉强收拢——边缘还在抽动，像没塞回去的触手。'}
+   ]},
+   {t:'和江妄一组', a:{jiang:24}, d:{jiang:8}, t_:10, s:-7, c:'jiang4', out:[
+     {s:'narr', t:'冲击撞在他身上，他闷哼一声，肩膀发抖，脸色白透，还是把你死死护在身后。'},
+     {s:'jiang', t:'“我没事……”他咬着牙笑，“你别乱跑就行。”'}
+   ]},
+   {t:'和顾砚辞一组', a:{gu:24}, d:{gu:8}, t_:8, s:-7, c:'gu4', out:[
+     {s:'narr', t:'冲击扑过来的一刻，他已经拉着你退到了安全的位置，完美避开。'},
+     {s:'narr', t:'灰尘落满走廊，别人的呼吸都在乱。他的呼吸，一秒都没乱。'}
+   ]},
+   {t:'和裴砚舟一组', a:{pei:24}, d:{pei:8}, t_:8, s:-7, c:'pei4', out:[
+     {s:'narr', t:'一层无形的力场挡在你们身前，冲击撞上去被均匀卸掉，空气只颤了一下。'},
+     {s:'pei', t:'“屏障稳的。”他连头都没回。'}
+   ]},
+   {t:'独自去查裂痕', a:{shen:-8,lu:-8,jiang:-8,gu:-8,pei:-8}, t_:17, s:-7, s2:-4, out:[
+     {s:'narr', t:'冲击直直撞向没有遮挡的你。撕裂的裂缝深处，有东西回头看了你一眼。', fx:'shake'}
+   ]}
+  ]
+ }
+},
+/* ---------------- 第六章 ---------------- */
+{
+ n:6, title:'谎言交织', sub:'VI',
+ lines:[
+  {s:'narr', t:'裂痕之后，所有人的温柔皮都薄了下去。客厅成了对峙的战场。'},
+  {s:'shen', t:'“陆栖迟身上的水永远擦不干，影子会变形；江妄太冲动，很容易被利用；顾砚辞一直在挑拨你怀疑别人——他才是最会装的那一个；裴砚舟的力量是假的，随时会失控。”'},
+  {s:'narr', t:'他拿的都是你亲眼见过的证据，却一句也不提自己脖子上的藤纹，只说那是受伤留下的疤。'},
+  {s:'lu', t:'“沈烬的占有欲，是怪物的掠夺本能。江妄的情绪太外露，太容易模仿。顾砚辞的笑从没变过。裴砚舟扰动空间。”'},
+  {s:'jiang', t:'“沈烬那家伙动不动就想把你锁起来，一看就不对劲！陆栖迟阴沉沉湿漉漉的！顾砚辞满嘴漂亮话！”'},
+  {s:'gu', t:'“沈烬的藤纹不是伤痕，是怪物印记。”他一条一条拆，“我一直在帮你收集线索、理性分析。我是唯一值得你信的。”'},
+  {s:'pei', t:'“藤蔓、影子、假面、情绪破绽，都算畸变。”他说，“重力不会骗人。”'},
+  {s:'narr', t:'五个人把对方拆成五份证据，摆在你面前。你必须说一句：你信谁。'}
+ ],
+ choice:{
+  q:'你采信谁的指控？',
+  opts:[
+   {t:'信沈烬', a:{shen:26}, d:{shen:9}, t_:10, s:-4, out:[
+     {s:'shen', t:'“太好了，你愿意相信我。”他握住你的手，指节有点抖。'},
+     {s:'narr', t:'另外四个人同时发难。顾砚辞只说了一句：“那他脖子上的东西，怎么解释？”'}
+   ]},
+   {t:'信陆栖迟', a:{lu:26}, d:{lu:9}, t_:10, s:-4, out:[
+     {s:'lu', t:'他朝你靠近半步，地面留下一圈水渍。“我不会骗你。”'},
+     {s:'narr', t:'沈烬立刻出声：“别信阴影里的东西。”'}
+   ]},
+   {t:'信江妄', a:{jiang:26}, d:{jiang:9}, t_:11, s:-4, out:[
+     {s:'jiang', t:'他愣住了，随即耳朵爆红：“算你眼光还可以！我才不会骗你！”'},
+     {s:'narr', t:'顾砚辞笑着摇头：“他太容易被情绪带着走了。”'}
+   ]},
+   {t:'信顾砚辞', a:{gu:26}, d:{gu:9}, t_:9, s:-3, out:[
+     {s:'gu', t:'“我会继续帮你筛选谎言。”梨涡更深了一点。'},
+     {s:'narr', t:'你说不清自己是被说服了，还是被那种“只有他讲得通”的顺畅感带走了。'}
+   ]},
+   {t:'信裴砚舟', a:{pei:26}, d:{pei:9}, t_:9, s:-4, out:[
+     {s:'pei', t:'他看了你一眼，轻轻颔首。'},
+     {s:'narr', t:'顾砚辞在旁补了一句：“重力也可以伪造，不是吗。”'}
+   ]},
+   {t:'谁都不信，自己对照线索', a:{shen:-9,lu:-9,jiang:-9,gu:-9,pei:-9}, t_:20, s:-7, out:[
+     {s:'narr', t:'客厅安静得可怕。五个人的目光沉沉压下来，像在重新评估一件猎物。'}
+   ]}
+  ]
+ }
+},
+/* ---------------- 第七章 ---------------- */
+{
+ n:7, title:'密室规则', sub:'VII',
+ lines:[
+  {s:'narr', t:'别墅剧烈震颤，所有房门同时咔哒一声锁死。你们被关在客厅里。', fx:'shake'},
+  {s:'narr', t:'墙面上，暗红液体自己写出字来，一行一行浮现。', san:-4},
+  {s:'narr', t:'「一、天亮之前，无人可以离开。二、五人之中仅一人为真身，其余为拟态。三、怪物可以说谎、可以互相伤害；真身不会主动伤你。四、天亮之后，密室解锁。」'},
+  {s:'narr', t:'烛火是唯一的灯。五个人被困在同一个房间里，没有地方可以躲。'},
+  {s:'shen', t:'他靠在烛边，每有人靠近你一步，他眼底的寒意就重一分。“不要被他们的花言巧语骗了。”'},
+  {s:'lu', t:'他退到最暗的墙角，水渍一点点扩散。你不看他时，他在看你；你看他时，他递来一朵湿花，什么也不说。'},
+  {s:'jiang', t:'“你以前总抢我零食，还拽我头发。”他别扭地讲着，越讲耳尖越红，“这些我可没编。”'},
+  {s:'gu', t:'他借着烛光，一条条帮你复盘所有线索，把对他不利的部分轻轻略过。'},
+  {s:'pei', t:'他悬在烛灯上方一点，压着整间屋子的晃动，很少说话，你问什么就答什么。'},
+  {s:'narr', t:'这一夜很长。你决定把大部分时间给谁。'}
+ ],
+ choice:{
+  q:'密室的一整夜，你留在谁身边？',
+  opts:[
+   {t:'留在沈烬身边', a:{shen:28}, d:{shen:10}, t_:11, s:-4, out:[
+     {s:'shen', t:'他把你圈在烛火旁那一小块地方，贴着你的耳朵说话，声音抖得像在求。'},
+     {s:'narr', t:'他的手腕上，藤纹一次一次浮现，又一次一次被袖子盖回去。'}
+   ]},
+   {t:'留在阴影角落陪陆栖迟', a:{lu:28}, d:{lu:10}, t_:11, s:-4, out:[
+     {s:'lu', t:'你把花握在手里，湿的。他长久地看你，一句话也没有。'},
+     {s:'narr', t:'烛火一晃，他的影子在墙上伸出触手，又硬生生收回去。'}
+   ]},
+   {t:'坐在江妄旁边', a:{jiang:28}, d:{jiang:10}, t_:12, s:-4, out:[
+     {s:'jiang', t:'他断断续续讲你们以前的事，琐碎得不像编的。讲到自己先笑出来，又立刻板起脸。'},
+     {s:'narr', t:'顾砚辞在远处安静地听着，手指在膝盖上一下一下地敲。'}
+   ]},
+   {t:'和顾砚辞复盘线索', a:{gu:28}, d:{gu:10}, t_:10, s:-3, out:[
+     {s:'gu', t:'“你看，这里的措辞有问题。”他指着一行字，耐心得像老师。'},
+     {s:'narr', t:'烛火爆了一下，火星落在他衣袖上，他没动，也没皱眉。'}
+   ]},
+   {t:'靠近裴砚舟，问他真相', a:{pei:28}, d:{pei:10}, t_:10, s:-4, out:[
+     {s:'pei', t:'“本源在地下。裂痕是它的呼吸。”他讲得很干，不掺一句软话。'},
+     {s:'narr', t:'你忽然发现，整夜里唯一没有试图让你喜欢他的人，就是他。'}
+   ]},
+   {t:'和所有人保持距离，独自坐到烛火对面', a:{shen:-10,lu:-10,jiang:-10,gu:-10,pei:-10}, t_:22, s:-7, out:[
+     {s:'narr', t:'五个人隔着烛火看你，谁都没有先动。争执在黑暗里持续了一整夜。'}
+   ]}
+  ]
+ }
+},
+/* ---------------- 第八章 ---------------- */
+{
+ n:8, title:'裂痕之下', sub:'VIII',
+ lines:[
+  {s:'narr', t:'天亮，门锁弹开。裂痕一路向下，地板崩裂，露出通往地下室的洞口。', san:-4},
+  {s:'narr', t:'阴冷腥臭的风从下面涌上来。墙壁上嵌着无数模糊的人脸轮廓，和你有几分像，嘴唇缓慢开合，却发不出完整的句子。', fx:'glitch'},
+  {s:'gu', t:'“本源在下面。靠近它的东西，伪装会崩。”他整理了一下马甲，“应该下去。”'},
+  {s:'shen', t:'“下面会吞噬意识。”他攥住你的手腕，“要去也只能我陪你。他们一靠近本源就会现原形。”'},
+  {s:'lu', t:'“下面是水脉巢穴。”他的水汽骤然变冷，“我可以带你下去，但别在里面待太久。”'},
+  {s:'jiang', t:'“我陪你！”他攥紧拳头，声音有点发飘，“我没什么本事，可我不会让假的东西碰你。”'},
+  {s:'pei', t:'“我开路。”重力在洞口铺开一层力场，“跟着我，不会被空间撕碎。”'},
+  {s:'narr', t:'通道尽头是一处溶洞，中央悬着一块巨大的暗红结晶。它表面的纹路在缓慢流动，像一颗心脏。'},
+  {s:'narr', t:'本源的力量冲刷过每一个人，破绽被无限放大。你必须选一个人，先走过去。'}
+ ],
+ choice:{
+  q:'谁先靠近本源结晶？',
+  opts:[
+   {t:'让沈烬先走过去', a:{shen:30}, d:{shen:11}, t_:12, s:-4, c:'shenH', out:[
+     {s:'narr', t:'黑藤挣脱袖口，顺着手臂爬上脖颈、下颌，蔓延到半张脸。藤蔓末梢泛着与结晶同色的暗红。'},
+     {s:'shen', t:'他死死咬着牙忍，眼睛一直看着你，没有向你走一步。“别怕……我不会伤你。”', fx:'glitch'},
+     {s:'narr', t:'江妄倒吸一口冷气：“他脸……那不是疤！”'}
+   ]},
+   {t:'让陆栖迟先走过去', a:{lu:30}, d:{lu:11}, t_:12, s:-4, c:'luH', out:[
+     {s:'narr', t:'他的影子在溶洞地面铺开，无数细长的触手挣脱出来，在半空缓慢摆动，尖端滴着暗红的黏液。'},
+     {s:'lu', t:'他闭着眼收拢那些东西，声音发涩：“本能一直在推我……我压得住。”'},
+     {s:'narr', t:'沈烬把你往后拉了半步，低声说：“你看见了吧。”'}
+   ]},
+   {t:'让江妄先走过去', a:{jiang:30}, d:{jiang:11}, t_:13, s:-4, c:'jiangH', out:[
+     {s:'narr', t:'他没有藤蔓，没有影子异变，什么也没长出来。可本源的精神冲击直接砸进他脑子里。'},
+     {s:'narr', t:'他捂住头，后退两步，脸白得像纸，冷汗顺着下巴掉下来，撑着没跪。'},
+     {s:'jiang', t:'“我没事……扛得住。”他声音在抖。'}
+   ]},
+   {t:'让顾砚辞先走过去', a:{gu:30}, d:{gu:11}, t_:11, s:-3, c:'guH', out:[
+     {s:'gu', t:'“你看，我没有畸变，对吗？”他站在红光里侧过头，语气跟刚才一模一样。'},
+     {s:'narr', t:'红光扫过他全身，那张脸一分没变。可你盯着他的眼睛，找不到任何一点该有的东西。'}
+   ]},
+   {t:'让裴砚舟先走过去', a:{pei:30}, d:{pei:11}, t_:11, s:-4, c:'peiH', out:[
+     {s:'narr', t:'他抬手与本源的力量对冲。两层力量相撞，仍然只有轻柔的震颤，没有撕裂，没有嗡鸣。'},
+     {s:'pei', t:'“同源。”他说，“但我掌控它。”'},
+     {s:'narr', t:'顾砚辞在旁轻声：“同源，不也说明他和巢穴是一体的吗。”'}
+   ]},
+   {t:'谁都不让靠近，立刻撤回地面', a:{shen:-11,lu:-11,jiang:-11,gu:-11,pei:-11}, t_:25, s:-7, out:[
+     {s:'narr', t:'结晶剧烈闪了一下，整片溶洞开始震颤。你们原路撤退，秘密被封回黑暗里。', fx:'shake'}
+   ]}
+  ]
+ }
+},
+/* ---------------- 第九章 ---------------- */
+{
+ n:9, title:'抉择前夜', sub:'IX',
+ lines:[
+  {s:'narr', t:'回到地面时，腐化已经抵达临界点。裂痕爬满所有墙面，灯只剩下零星几盏。', san:-3},
+  {s:'narr', t:'天一亮，就是最终裁决：选出唯一的真身，处决其余四个。选错，死的是你自己。'},
+  {s:'shen', t:'“再好好想一想。”他牵住你的手，掌心凉，“那些藤蔓不是用来伤害你的，是我本能想把你护起来。就算我身上有怪物的印记，我从来没想过伤你，对不对？”'},
+  {s:'narr', t:'他讲的那些甜蜜往事，总在最关键的地方断掉。你一追问，他就把话绕回“我喜欢你”。'},
+  {s:'lu', t:'“我不奢求你选我。”他坐在积水的地板上，影子贴着你的鞋尖，很轻，“如果你选别人，我也不会动手。本能一直在催我吞噬，可我舍不得。你可以不信我。”'},
+  {s:'jiang', t:'“我不会编一堆回忆哄你。”他抠着桌沿，声音越来越小，“我怕疼，也怕死，可我还是愿意陪你下去。就算你不选我……我也不会怪你。”'},
+  {s:'gu', t:'“沈烬的藤蔓、陆栖迟的影子，都是最直观的证明。”他一条条复盘，逻辑严密，“我没有本能的恐惧，是因为我足够冷静，不是因为我是怪物。选我。”'},
+  {s:'narr', t:'他说这句话的时候，眼里没有一个正常人该有的忐忑。'},
+  {s:'pei', t:'“力量不会说谎。”他托着一片枯花瓣，“谁和巢穴是一体，我分得清。我可以护着你出去。决定权在你。”'},
+  {s:'narr', t:'最后一晚。你可以单独和一个人说话，也可以谁也不见。'}
+ ],
+ choice:{
+  q:'最后一夜，你想听谁说？',
+  opts:[
+   {t:'单独听沈烬说完', a:{shen:32}, d:{shen:12}, t_:13, s:-4, out:[
+     {s:'shen', t:'他把你抱进怀里，藤纹在皮肤下轻轻跳动。“就算我是怪物，我也会把你放在第一位。”'},
+     {s:'narr', t:'门外，另外四个人听见了。没有人走开。'}
+   ]},
+   {t:'单独听陆栖迟说完', a:{lu:32}, d:{lu:12}, t_:13, s:-4, out:[
+     {s:'lu', t:'他抬起沾着水珠的指尖，碰了碰你的手背。影子蜷起来，很温顺。“就算被处决，我也不会怨你。”'}
+   ]},
+   {t:'单独听江妄说完', a:{jiang:32}, d:{jiang:12}, t_:14, s:-4, out:[
+     {s:'jiang', t:'他紧张得手足无措，说了很多没修饰的话。“我最怕的不是死，是你选错。”'},
+     {s:'narr', t:'顾砚辞在门外安静地听着，像在计算什么。'}
+   ]},
+   {t:'单独听顾砚辞复盘', a:{gu:32}, d:{gu:12}, t_:12, s:-3, out:[
+     {s:'gu', t:'他重新搭了一遍证据链，滴水不漏，把所有对他不利的部分轻轻换掉。'},
+     {s:'narr', t:'你听完之后，反而更想不起自己原本要问什么了。'}
+   ]},
+   {t:'单独听裴砚舟说完', a:{pei:32}, d:{pei:12}, t_:12, s:-4, out:[
+     {s:'pei', t:'“真正的怪物失控时，空间一定会扭曲嗡鸣。我的重力不会。”'},
+     {s:'narr', t:'江妄在门外小声吐槽：“就会拿能力说事。”'}
+   ]},
+   {t:'谁也不见，一个人整理线索', a:{shen:-12,lu:-12,jiang:-12,gu:-12,pei:-12}, t_:27, s:-7, out:[
+     {s:'narr', t:'门外的脚步声来了又走，没有人破门。你把所有线索摊在床上，一遍一遍对。'}
+   ]}
+  ]
+ }
+},
+/* ---------------- 第十章（由判定界面接管） ---------------- */
+{ n:10, title:'终局 · 伪相与真心', sub:'X', lines:[], choice:null, final:true }
+];
+
+/* =========================================================
+   2. 结局数据
+   ========================================================= */
+var END = {
+ shenHE:{name:'藤锁温柔', type:'HE · 个人线', who:'沈烬', cid:'shen', text:[
+   '银刃划过另外四道身影，它们在红光里融化、坍缩，散成灰。',
+   '沈烬快步上前把你抱进怀里，藤纹轻轻贴着你的皮肤，声音发着抖：“我就知道，你会选我。”',
+   '别墅的裂痕慢慢淡去。他没有带你离开——这里从此变成只属于你们两个人的房间。',
+   '他的藤蔓会温柔地缠在你的手腕上，是保护，也是永不松脱的枷锁。'
+ ]},
+ shenBE:{name:'焚烬执念', type:'BE · 误杀真身', who:'沈烬', cid:'shen', text:[
+   '银刃落下的一瞬，他身体剧烈一颤，藤纹失去全部光泽。',
+   '他缓缓倒下。你看见他心口干干净净——没有怪物独有的暗红结晶。',
+   '剩下四头拟态卸下伪装，围拢过来。低语一层一层灌进你的耳朵。',
+   '你亲手斩杀了唯一真的爱你的人。'
+ ]},
+ luHE:{name:'影底潮声', type:'HE · 个人线', who:'陆栖迟', cid:'lu', text:[
+   '四道身影在水汽里消融。他走到你身边，影子温顺地铺在你脚下。',
+   '他带你走进花房深处的水脉通道，离开这栋房子。',
+   '外面的世界常年潮湿、不见烈日。他说这样很好，你会喜欢。',
+   '阴影像潮水一样漫上来，安静、长久，没有一句要求。'
+ ]},
+ luBE:{name:'溺于暗影', type:'BE · 误杀真身', who:'陆栖迟', cid:'lu', text:[
+   '银刃落下，他的影子一点点溃散，像水从指缝漏走。',
+   '你才发现，他体内没有怪物结晶。他只是不会说“我爱你”。',
+   '残存的拟态从墙里涌出来，阴冷的水裹住你的四肢。',
+   '你听见水声越来越近，最后连自己的呼吸都听不见了。'
+ ]},
+ jiangHE:{name:'人间烟火', type:'HE · 个人线', who:'江妄', cid:'jiang', text:[
+   '三道身影散尽。他踉跄着冲过来，一把抱住你，体温滚烫。',
+   '“太好了……太好了，你选的是我。”他哭得很狼狈，耳尖一直红着。',
+   '囚笼的力量彻底瓦解，门窗解锁。外面是人间的清晨。',
+   '他还是嘴硬，会抢你的零食，也还是会在你冷的时候把外套扔给你。没有伪装，没有本能，只有一个笨拙的普通人。'
+ ]},
+ jiangBE:{name:'虚妄人间', type:'BE · 误杀真身', who:'江妄', cid:'jiang', text:[
+   '利刃斩落。他倒在你面前，胸腔里没有那颗暗红的结晶。',
+   '唯一一个会怕、会疼、会红耳朵的人，被你亲手杀了。',
+   '剩下的怪物围住你，给你摆出热热闹闹的人间：早餐、散步、争执、拥抱。',
+   '一切都是假的。你却在里面住了一辈子。'
+ ]},
+ guHE:{name:'假面长歌', type:'HE · 个人线', who:'顾砚辞', cid:'gu', text:[
+   '四道身影化作黑烟。他走过来，梨涡浅浅勾起，替你拂去袖口的血。',
+   '他带你走出房子，去往他一手搭好的新世界。没有危险，没有意外，所有人都对你很好。',
+   '什么都好。只是你永远不知道，他的爱是真的，还是又一场排练得很久的表演。',
+   '他永远是那副温和模样。连你落泪的时候，他的笑意都没有变过。'
+ ]},
+ guBE:{name:'碎梨虚妄', type:'BE · 误杀真身', who:'顾砚辞', cid:'gu', text:[
+   '利刃落下。他倒下去的时候，脸上还留着那个笑。',
+   '你去看他的心口——空的。没有结晶。他一直在骗你，但骗你的不是这件事。',
+   '余下的怪物接手了这个房间，给你换上新的剧本。',
+   '温柔的谎言一轮一轮上演，永远不会停。'
+ ]},
+ peiHE:{name:'重力归墟', type:'HE · 个人线', who:'裴砚舟', cid:'pei', text:[
+   '四道身影在稳定的重力场里碎裂，连声音都没有剩下。',
+   '他抬手，把整栋房子的畸变一并压下去。囚笼塌了，像一件终于卸下的重物。',
+   '“走吧。”他只说了这两个字。',
+   '他话依旧很少。可你脚下始终是稳的，风再大，空间也不会晃。'
+ ]},
+ peiBE:{name:'空间坍缩', type:'BE · 误杀真身', who:'裴砚舟', cid:'pei', text:[
+   '银刃斩落，他慢慢闭上眼。重力场骤然失去支撑。',
+   '整栋房子的空间开始向内扭曲、坍缩。',
+   '你没有等到出口。你被卷进那道缝隙里，归于虚无。'
+ ]},
+ wrong:{name:'错杀真身', type:'BE · 利刃向错人', who:'——', cid:null, text:[
+   '你指名的不是他。银刃落下，倒下的那个人心口干干净净。',
+   '你杀错了。真正的丈夫还站在原地，看着你，没说话。',
+   '剩下四头拟态同时笑出声。那个笑容，你忽然在五张脸上都见过。',
+   '房间的门在身后关上。这一次，没有人再为你留灯。'
+ ]},
+ cage:{name:'囚笼永夜', type:'BE · 全员吞噬', who:'——', cid:null, text:[
+   '你握着刀，迟迟没有落下。',
+   '晨光退回去，黑暗重新压下来。墙上的裂痕一起动了起来，像一群终于等到开饭的东西。',
+   '五个人的伪装在同一秒碎裂。你分不清哪一张脸曾经是真的。',
+   '囚笼把你留了下来，永远。'
+ ]},
+ same:{name:'同化', type:'BE · 理智崩坏', who:'——', cid:null, text:[
+   '低语把你脑子里最后一点秩序搅碎了。',
+   '你看着五个人，他们的脸在你眼中互换、重叠，最后变成同一张。',
+   '刀掉在地上。你笑了，觉得这一切都很好。',
+   '很多年后，有人在这栋房子里醒来。床边围上来五道身影。其中一个是你。'
+ ]}
+};
+
+/* =========================================================
+   3. 状态与引擎
+   ========================================================= */
+var S = null;
+var queue = [], afterChoice = false, busyTyping = false, typeTimer = null, typingDone = null;
+var curLine = null, awaitingChoice = false;
+var audioCtx = null, soundOn = false, noiseSrc = null;
+
+function q(id){ return document.getElementById(id); }
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+function cn(n){ var a=['零','一','二','三','四','五','六','七','八','九','十']; return a[n]||n; }
+
+function newState(){
+  var aff={}, doubt={};
+  KEYS.forEach(function(k){ aff[k]=0; doubt[k]=0; });
+  return {aff:aff, doubt:doubt, san:100, ten:0, clues:[], ch:1, maxSan:100, choices:0};
+}
+
+function applyEff(o){
+  if(!o) return;
+  if(o.a){ for(var k in o.a){ S.aff[k]=clamp(S.aff[k]+o.a[k]); } }
+  if(o.d){ for(var k2 in o.d){ S.doubt[k2]=clamp(S.doubt[k2]+o.d[k2]); } }
+  if(o.t_){ S.ten=clamp(S.ten+o.t_); }
+  if(o.s){ S.san=clamp(S.san+o.s); }
+  if(o.s2){ S.san=clamp(S.san+o.s2); }
+  if(o.c){ addClue(o.c); }
+  renderHud();
+}
+
+function addClue(id){
+  if(!CLUES[id]) return;
+  if(S.clues.indexOf(id)>=0) return;
+  S.clues.push(id);
+  toast('获得线索 · '+CLUES[id].split('｜')[0]);
+}
+
+function toast(msg){
+  var t=q('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm=setTimeout(function(){ t.classList.remove('show'); },2200);
+}
+
+function renderHud(){
+  q('sanNum').textContent = Math.round(S.san);
+  document.body.classList.toggle('low', S.san<45);
+  q('chapName').textContent = S.ch>=10 ? '终 局 · 伪 相 与 真 心' : ('第'+cn(S.ch)+'章 · '+CH[S.ch-1].title);
+  q('chapLine').firstChild.textContent = S.ch>=10?'FINALE':'CHAPTER';
+}
+
+/* ---------- 立绘 ---------- */
+function showPortrait(k){
+  var p=q('portrait'), img=q('pimg'), tag=q('ptag');
+  if(!k){ p.classList.remove('show'); q('crowd').classList.remove('show'); return; }
+  q('crowd').classList.remove('show');
+  if(img.dataset.k===k && p.classList.contains('show')) return;
+  img.dataset.k=k; img.src=C[k].sp || C[k].img;
+  tag.innerHTML = C[k].name+'<span> · </span>'+C[k].tag;
+  p.classList.add('show'); p.style.filter='none';
+}
+function dimPortrait(){
+  var p=q('portrait'); if(p.classList.contains('show')) p.style.filter='grayscale(.55) brightness(.55)';
+}
+function showCrowd(){
+  var cw=q('crowd');
+  if(cw.dataset.built) { cw.classList.add('show'); q('portrait').classList.remove('show'); return; }
+  cw.innerHTML='';
+  KEYS.forEach(function(k){
+    var d=document.createElement('div');
+    d.className='ci'; d.style.backgroundImage='url("'+C[k].img+'")';
+    var b=document.createElement('b'); b.textContent=C[k].name; d.appendChild(b);
+    cw.appendChild(d);
+  });
+  cw.dataset.built='1';
+  cw.classList.add('show'); q('portrait').classList.remove('show');
+}
+
+/* ---------- 台词渲染 ---------- */
+function renderLine(line){
+  curLine=line;
+  q('dlg').style.display='';
+  var spk=q('spk'), txt=q('txt');
+  if(line.s==='narr'){
+    spk.innerHTML='叙述 <i>NARRATION</i>';
+    txt.className='txt narr'; dimPortrait();
+  } else if(line.s==='all'){
+    spk.innerHTML='五个人 <i>ALL</i>';
+    txt.className='txt'; showCrowd();
+  } else {
+    spk.innerHTML = '<span style="color:'+C[line.s].col+'">'+C[line.s].name+'</span> <i>'+C[line.s].tag+'</i>';
+    txt.className='txt'; showPortrait(line.s);
+    var p=q('portrait'); p.style.filter='none';
+  }
+  typeText(line.t);
+  if(line.san) applyEff({s:line.san});
+  if(line.fx) fireFx(line.fx);
+  q('hint').textContent='TAP ▸';
+}
+
+function typeText(str){
+  clearInterval(typeTimer);
+  var el=q('txt'); el.textContent='';
+  var i=0; busyTyping=true;
+  var speed = str.length>70 ? 18 : 26;
+  typeTimer=setInterval(function(){
+    i+=1;
+    el.textContent=str.slice(0,i);
+    if(i>=str.length){ clearInterval(typeTimer); busyTyping=false; }
+  }, speed);
+  el.textContent='';
+}
+
+function finishTyping(){
+  clearInterval(typeTimer);
+  if(curLine) q('txt').textContent=curLine.t;
+  busyTyping=false;
+}
+
+function fireFx(k){
+  if(k==='glitch'){ q('glayer').classList.add('on'); setTimeout(function(){q('glayer').classList.remove('on');},600); }
+  if(k==='shake'){ document.body.classList.add('shake'); setTimeout(function(){document.body.classList.remove('shake');},520); }
+  if(k==='red'){ q('fxfl').classList.add('on'); setTimeout(function(){q('fxfl').classList.remove('on');},560); }
+}
+
+/* ---------- 推进 ---------- */
+function advance(){
+  if(awaitingChoice) return;
+  if(busyTyping){ finishTyping(); return; }
+  if(queue.length===0){
+    if(afterChoice){ afterChoice=false; if(S.askPending){ S.askPending=false; showAsk(); return; } nextChapter(); return; }
+    var cch=CH[S.ch-1];
+    if(cch && cch.choice){ showChoice(); }
+    return;
+  }
+  renderLine(queue.shift());
+}
+
+function startChapter(n){
+  S.ch=n; afterChoice=false; queue=[];
+  var ch=CH[n-1];
+  q('cardCn').textContent = n>=10?'FINALE':'CHAPTER '+ch.sub;
+  q('cardCt').textContent = ch.title;
+  q('cardCs').textContent = '点击继续';
+  var cd=q('card');
+  if(SCENE[n]){
+    cd.style.backgroundImage='linear-gradient(180deg,rgba(4,3,4,.66) 0%,rgba(4,3,4,.28) 40%,rgba(4,3,4,.93) 100%), url("'+SCENE[n]+'")';
+    cd.style.backgroundSize='cover';
+    cd.style.backgroundPosition='center';
+  } else {
+    cd.style.backgroundImage='';
+  }
+  q('card').classList.add('show');
+  var GC={1:'c_ring',5:'c_house',7:'c_rule'};
+  if(GC[n]) addClue(GC[n]);
+  renderHud(); saveGame();
+  q('card').onclick=function(){
+    q('card').classList.remove('show'); q('card').onclick=null;
+    if(ch.final){ showVerdict(); return; }
+    queue = ch.lines.slice();
+    advance();
+  };
+  if(ch.final) return;
+}
+
+function nextChapter(){
+  if(S.ch>=9){ startChapter(10); return; }
+  startChapter(S.ch+1);
+}
+
+/* ---------- 选项 ---------- */
+function showChoice(){
+  awaitingChoice=true;
+  var c=CH[S.ch-1].choice;
+  var box=q('choices'); box.innerHTML='';
+  var head=document.createElement('div'); head.className='qhead'; head.textContent='▸ '+c.q;
+  box.appendChild(head);
+  c.opts.forEach(function(o,i){
+    var b=document.createElement('div'); b.className='opt';
+    b.innerHTML='<span class="idx">0'+(i+1)+'</span><span class="ot">'+o.t+'</span>';
+    b.onclick=function(){
+      box.classList.remove('show'); box.innerHTML=''; awaitingChoice=false;
+      S.choices++; applyEff(o);
+      // 是否出现"追问"机会：只有单独偏向一个人时才给
+      S.askChar=null; var pos=0, neg=0, last=null;
+      for(var kk in o.a){ if(o.a[kk]>0){ pos++; last=kk; } else if(o.a[kk]<0){ neg++; } }
+      if(pos===1 && neg===0){ S.askChar=last; S.askPending=true; } else { S.askPending=false; }
+      if(o.out && o.out.length){ queue=o.out.slice(); afterChoice=true; advance(); }
+      else { afterChoice=true; advance(); }
+      saveGame();
+    };
+    box.appendChild(b);
+  });
+  box.classList.add('show');
+  q('dlg').style.display='none';
+}
+
+/* ---------- 追问（微观抉择：把疑点往上推的唯一手段） ---------- */
+function showAsk(){
+  awaitingChoice=true;
+  var ch=S.askChar;
+  var box=q('choices'); box.innerHTML='';
+  var head=document.createElement('div'); head.className='qhead';
+  head.textContent='▸ 刚才那句话，你想不想追问下去？（'+C[ch].name+'）';
+  box.appendChild(head);
+  var list=[
+   {t:'追问——“你刚才说的，到底是什么意思？”', d:{}, a:{}},
+   {t:'什么也不问，把疑问咽回肚子里', d:{}, a:{}}
+  ];
+  list[0].onPick=function(){
+    S.doubt[ch]=clamp(S.doubt[ch]+2);
+    S.aff[ch]=clamp(S.aff[ch]-2);
+    S.san=clamp(S.san-1);
+    toast('疑点 +2 · ' + C[ch].name + ' 察觉你在查他');
+    renderHud();
+  };
+  list[1].onPick=function(){
+    S.aff[ch]=clamp(S.aff[ch]+2);
+    S.san=clamp(S.san+2);
+    toast('好感 +2 · 理智 +2');
+    renderHud();
+  };
+  list.forEach(function(o,i){
+    var b=document.createElement('div'); b.className='opt';
+    b.innerHTML='<span class="idx">0'+(i+1)+'</span><span class="ot">'+o.t+'</span>';
+    b.onclick=function(){
+      box.classList.remove('show'); box.innerHTML=''; awaitingChoice=false;
+      o.onPick(); nextChapter(); saveGame();
+    };
+    box.appendChild(b);
+  });
+  box.classList.add('show');
+  q('dlg').style.display='none';
+}
+
+/* ---------- 终局判定 ---------- */
+function affRank(){
+  return KEYS.slice().sort(function(a,b){ return S.aff[b]-S.aff[a]; });
+}
+function showVerdict(){
+  awaitingChoice=true;
+  q('dlg').style.display='none';
+  q('choices').classList.remove('show');
+  q('verdict').classList.add('show');
+  var vlist=q('vlist'); vlist.innerHTML='';
+  var rank=affRank();
+  var top=S.aff[rank[0]];
+  q('vsub').textContent = '好感最高的是 '+C[rank[0]].name+'（'+S.aff[rank[0]]+'）。但疑点可能出卖一个人。';
+  rank.forEach(function(k){
+    var row=document.createElement('div'); row.className='vrow';
+    row.innerHTML='<img src="'+C[k].img+'"><span class="vn" style="color:'+C[k].col+'">'+C[k].name+'</span>'+
+      '<span class="vbars"><span class="meter" style="display:block"><i style="width:'+S.aff[k]+'%"></i></span>'+
+      '<span class="meter s" style="display:block;margin-top:4px"><i style="width:'+S.doubt[k]+'%"></i></span></span>'+
+      '<span class="vtip">好感 '+S.aff[k]+' / 疑点 '+S.doubt[k]+'</span>';
+    row.onclick=function(){ chooseVerdict(k); };
+    vlist.appendChild(row);
+  });
+}
+function chooseVerdict(k){
+  q('verdict').classList.remove('show');
+  awaitingChoice=false;
+  var rank=affRank();
+  var top=rank[0];
+  var gap=S.aff[top]-S.aff[rank[1]];
+  if(S.san<30){ showEnding('same'); return; }
+  if(S.aff[top]<25){ showEnding('cage'); return; }
+  if(k!==top && gap>=8){ showEnding('wrong'); return; }
+  if(S.doubt[k]>=70){ showEnding(k+'BE'); return; }
+  showEnding(k+'HE');
+}
+
+/* ---------- 结局 ---------- */
+function showEnding(id){
+  var e=END[id];
+  q('etype').textContent=e.type;
+  q('ename').textContent=e.name;
+  q('ewho').textContent=e.who==='——'?'THE END':'— '+e.who+' 线 —';
+  var tx=q('etext'); tx.innerHTML='';
+  e.text.forEach(function(p){ var d=document.createElement('p'); d.textContent=p; tx.appendChild(d); });
+  q('estats').textContent='理智 '+Math.round(S.san)+' ｜ 修罗张力 '+S.ten+' ｜ 线索 '+S.clues.length+'/'+Object.keys(CLUES).length+' ｜ 抉择 '+S.choices+' 次';
+  q('ending').classList.add('show');
+  unlockEnding(id);
+  document.body.classList.remove('low');
+  if(e.cid){ q('ending').style.backgroundImage='linear-gradient(180deg,rgba(2,2,3,.93),rgba(2,2,3,.97)), url("'+C[e.cid].img+'")'; q('ending').style.backgroundSize='cover'; q('ending').style.backgroundPosition='center 20%'; }
+  else { q('ending').style.backgroundImage=''; }
+}
+
+function unlockEnding(id){
+  try{
+    var g=JSON.parse(localStorage.getItem('wfw_gal')||'[]');
+    if(g.indexOf(id)<0){ g.push(id); localStorage.setItem('wfw_gal',JSON.stringify(g)); }
+    localStorage.removeItem('wfw_save');
+  }catch(e){}
+}
+
+/* ---------- 存读档 ---------- */
+function saveGame(){
+  try{ if(S && !q('ending').classList.contains('show')) localStorage.setItem('wfw_save',JSON.stringify(S)); }catch(e){}
+}
+function loadGame(){
+  try{
+    var raw=localStorage.getItem('wfw_save'); if(!raw) return false;
+    S=JSON.parse(raw);
+    q('title').classList.add('hide');
+    startChapter(S.ch||1);
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- 面板 ---------- */
+function openPanel(){
+  document.querySelector('.dh h2').textContent='好感 · 疑点 · 线索';
+  var pl=q('plist'); pl.innerHTML='';
+  KEYS.forEach(function(k){
+    var row=document.createElement('div'); row.className='cardrowp';
+    row.innerHTML='<img src="'+C[k].img+'">'+
+      '<div class="cinfo"><div class="cname" style="color:'+C[k].col+'">'+C[k].name+'<i>'+C[k].tag+'</i></div>'+
+      '<div class="meter"><i style="width:'+S.aff[k]+'%"></i></div>'+
+      '<div class="lbl"><span>好感 '+S.aff[k]+'</span><span>好感</span></div>'+
+      '<div class="meter s"><i style="width:'+S.doubt[k]+'%"></i></div>'+
+      '<div class="lbl"><span>疑点 '+S.doubt[k]+'</span><span>疑点</span></div></div>';
+    pl.appendChild(row);
+  });
+  var cl=q('clist'); cl.innerHTML='';
+  if(S.clues.length===0){ cl.innerHTML='<div class="empty">还没有拿到任何线索。</div>'; }
+  else{
+    S.clues.forEach(function(id){
+      var d=document.createElement('div'); d.className='clueitem'; d.textContent=CLUES[id]||id;
+      cl.appendChild(d);
+    });
+  }
+  q('drawer').classList.add('show');
+}
+
+/* ---------- 人物档案 ---------- */
+function openProfiles(){
+  var b=q('pfbody');
+  if(!b.dataset.built){
+    var html='';
+    KEYS.forEach(function(k){
+      var p=PROFILE[k];
+      html+='<div class="pf-card"><img class="pfpic" src="'+C[k].img+'" alt=""><div class="pfinfo">'
+        +'<div class="pfname" style="color:'+C[k].col+'">'+C[k].name+'<i>'+C[k].tag+'</i></div>'
+        +'<div class="pfquote">'+p.q+'</div>'
+        +p.rows.map(function(r,i){
+            return '<div class="pfl'+(i>=4?' crack':'')+'"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>';
+          }).join('')
+        +'</div></div>';
+    });
+    b.innerHTML=html;
+    b.dataset.built='1';
+  }
+  q('profiles').classList.add('show');
+  q('profiles').scrollTop=0;
+}
+
+/* ---------- 隐藏线 / 付费解锁 ---------- */
+function renderHidden(){
+  var html='';
+  KEYS.forEach(function(k){
+    var h=HIDDEN[k]; if(!h) return;
+    var open=isUnlocked(k);
+    var lv=open?'':'-locked';
+    html+='<div class="hd-card"><img class="hd-pic" src="'+C[k].img+'" alt="">'
+      +'<div class="hd-main"><div class="hd-t" style="color:'+C[k].col+'">'+h.title+'</div>'
+      +'<div class="hd-s">'+h.sub+(open?' · 已解锁':' · 未解锁')+'</div>'
+      +'<div class="hd-p'+lv+'">'+h.pages[0]+'</div>'
+      +(open ? h.pages.slice(1).map(function(p){return '<div class="hd-p">'+p+'</div>';}).join('')
+             : '<div class="hd-lock"><b>内容未解锁</b><button class="hd-buy" data-k="'+k+'">支付宝解锁 · ¥'+h.price+'</button></div>')
+      +'</div></div>';
+  });
+  q('hdList').innerHTML=html;
+  Array.prototype.forEach.call(q('hdList').querySelectorAll('.hd-buy'),function(b){
+    b.onclick=function(){ openPay(this.getAttribute('data-k')); };
+  });
+}
+function openHidden(){
+  renderHidden();
+  q('hidden').classList.add('show');
+  q('hidden').scrollTop=0;
+}
+function openPay(sku){
+  paySku=sku;
+  var isAll=(sku==='all');
+  var h=isAll?null:HIDDEN[sku];
+  q('pmTitle').textContent = isAll?'解锁全部隐藏线':'解锁隐藏线';
+  q('pmItem').textContent = isAll?'五条隐藏线 · 全部':(C[sku].name+' · '+h.title);
+  q('pmPrice').textContent = '¥'+((isAll?PAY.priceAll:h.price)+'.00');
+  q('pmOrder').textContent = 'WF'+Date.now().toString().slice(-10);
+  q('pmCode').value='';
+  q('pmNote').textContent = PAY.mode==='demo'
+    ? '支付宝支付通道尚未接入：填写商户应用 appId、应用公钥后即可生成真实订单并拉起收银台。当前可用解锁码激活内容预览。'
+    : '点击「确认解锁」创建支付宝订单并跳转收银台。';
+  q('payModal').classList.add('show');
+  setTimeout(function(){ try{ q('pmCode').focus(); }catch(e){} },120);
+}
+function closePay(){ q('payModal').classList.remove('show'); }
+function confirmPay(){
+  if(PAY.mode==='live'){ startLivePay(paySku); return; }
+  var code=(q('pmCode').value||'').trim().toUpperCase();
+  if(code!==PAY.demoCode){ q('pmCode').value=''; q('pmNote').textContent='解锁码不正确，请重试。'; return; }
+  if(paySku==='all'){ if(UNLOCK.indexOf('all')<0) UNLOCK.push('all'); }
+  else if(UNLOCK.indexOf(paySku)<0){ UNLOCK.push(paySku); }
+  saveUnlock();
+  closePay(); toast('已解锁'); renderHidden();
+}
+
+/* ---------- 图鉴 ---------- */
+function openGallery(){
+  var ids=[];
+  try{ ids=JSON.parse(localStorage.getItem('wfw_gal')||'[]'); }catch(e){}
+  var all=Object.keys(END);
+  var html='<div class="dnone" style="font-family:var(--ui);font-size:12px;letter-spacing:.1em;color:#8a7a68;margin-bottom:16px">已解锁 '+ids.length+' / '+all.length+'</div>';
+  all.forEach(function(id){
+    var e=END[id];
+    var got=ids.indexOf(id)>=0;
+    html+='<div class="cardrowp"><div class="cinfo">'+
+      '<div class="cname" style="color:'+(got?'#e2d3bf':'#5c5248')+'">'+(got?e.name:'未解锁')+
+      '<i>'+(got?e.type:'???')+'</i></div>'+
+      '<div class="lbl" style="margin-top:8px"><span>'+(got?(e.who==='——'?'无归属':e.who):'在第十章做出裁决')+'</span></div></div></div>';
+  });
+  q('plist').innerHTML=html;
+  q('clist').innerHTML='';
+  document.querySelector('.dh h2').textContent='结局图鉴';
+  q('drawer').classList.add('show');
+}
+
+/* ---------- 声音 ---------- */
+function toggleSound(btn){
+  if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
+  if(soundOn){
+    if(noiseSrc){ try{noiseSrc.stop();}catch(e){} noiseSrc=null; }
+    soundOn=false; btn.classList.remove('on');
+    return;
+  }
+  // 低频氛围 + 噪声
+  var ctx=audioCtx;
+  var buf=ctx.createBuffer(1, ctx.sampleRate*4, ctx.sampleRate);
+  var d=buf.getChannelData(0);
+  var last=0;
+  for(var i=0;i<d.length;i++){ var w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3; }
+  var src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+  var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=420;
+  var g=ctx.createGain(); g.gain.value=0.06;
+  src.connect(lp); lp.connect(g); g.connect(ctx.destination);
+  src.start();
+  var osc=ctx.createOscillator(); osc.type='sine'; osc.frequency.value=52;
+  var og=ctx.createGain(); og.gain.value=0.03;
+  osc.connect(og); og.connect(ctx.destination); osc.start();
+  noiseSrc={stop:function(){src.stop();osc.stop();}};
+  soundOn=true; btn.classList.add('on');
+}
+
+/* =========================================================
+   4. 事件绑定
+   ========================================================= */
+q('dlgbox').onclick=function(){ advance(); };
+document.addEventListener('keydown',function(e){
+  if(e.key===' '||e.key==='Enter'){ if(!awaitingChoice) advance(); }
+});
+
+q('btnStart').onclick=function(){
+  S=newState();
+  q('title').classList.add('hide');
+  startChapter(1);
+};
+q('btnCont').onclick=function(){
+  if(!loadGame()) toast('没有找到存档');
+};
+q('btnHow').onclick=function(){
+  q('etype').textContent='玩法说明';
+  q('ename').textContent='五夫伪相';
+  q('ewho').textContent='失忆 · 五人 · 只有一个是真身';
+  q('etext').innerHTML=''+
+   '<p>1. 你失忆了。五个男人都自称是你的丈夫，其中只有一个是真的，其余四个是披着人皮的怪物。</p>'+
+   '<p>2. 每一章做出选择：选项会改变五个人的「好感」与「疑点」，也会消耗你的「理智」。</p>'+
+   '<p>3. 好感最高的人 = 系统认定的真丈夫。但如果他的疑点过高，你可能会亲手杀掉真身。</p>'+
+   '<p>4. 第十章的终局，你需要把刀交给一个人。选错、迟疑、理智崩溃，都会通向坏结局。</p>'+
+   '<p>5. 右上角「好感·线索」可随时查看数值与已获线索；「声音」开启低频氛围音。</p>'+
+   '<p>6. 进度自动保存，标题页「继续上次」可接着玩。</p>';
+  q('estats').textContent='';
+  q('ending').classList.add('show');
+  q('ending').style.backgroundImage='';
+};
+/* 封面屏：任意点击进入标题 */
+q('coverPage').onclick=function(){
+  var cv=q('coverPage');
+  if(cv.classList.contains('gone')) return;
+  cv.classList.add('gone');
+  setTimeout(function(){ cv.style.display='none'; },780);
+};
+
+q('btnGallery').onclick=openGallery;
+q('btnProfiles').onclick=openProfiles;
+q('btnHidden').onclick=openHidden;
+q('hdClose').onclick=function(){ q('hidden').classList.remove('show'); };
+q('hdUnlockAll').onclick=function(){ openPay('all'); };
+q('pmCancel').onclick=closePay;
+q('pmOk').onclick=confirmPay;
+q('payModal').onclick=function(e){ if(e.target===this) closePay(); };
+q('btnWho').onclick=openProfiles;
+q('pfClose').onclick=function(){ q('profiles').classList.remove('show'); };
+q('btnPanel').onclick=openPanel;
+q('btnClose').onclick=function(){ q('drawer').classList.remove('show'); };
+q('btnHome').onclick=function(){ saveGame(); q('title').classList.remove('hide'); q('ending').classList.remove('show'); q('drawer').classList.remove('show'); };
+q('btnSound').onclick=function(){ toggleSound(this); };
+q('btnAgain').onclick=function(){
+  q('ending').classList.remove('show'); q('title').classList.remove('hide');
+  localStorage.removeItem('wfw_save');
+};
+q('btnGal').onclick=function(){ q('ending').classList.remove('show'); openGallery(); };
+q('vabandon').onclick=function(){ q('verdict').classList.remove('show'); showEnding('cage'); };
+q('title').addEventListener('click',function(e){ if(e.target.id==='title'){} });
+
+/* 预加载立绘 */
+KEYS.forEach(function(k){ var im=new Image(); im.src=C[k].img; var is=new Image(); is.src=C[k].sp||C[k].img; });
+/* 预加载章节场景 */
+for(var _sc in SCENE){ var _si=new Image(); _si.src=SCENE[_sc]; }
+
+/* 初始 */
+S=newState();
+renderHud();
+try{ if(localStorage.getItem('wfw_save')) q('btnCont').classList.add('on'); }catch(e){}
+
+/* 支付宝通道探测：服务端就绪则切换为真实下单 */
+function initPay(){
+  try{
+  fetch('/api/config').then(function(r){return r.json();}).then(function(c){
+    if(c && c.configured){ PAY.mode='live'; PAY.apiBase=''; }
+  }).catch(function(){});
+  }catch(e){}
+  // 支付回跳后核对订单
+  try{
+    var m=(location.search||'').match(/order=([^&]+)/);
+    if(m) verifyOrder(decodeURIComponent(m[1]));
+    var pend=localStorage.getItem('wfw_pending');
+    if(pend) verifyOrder(pend);
+  }catch(e){}
+}
+function verifyOrder(no){
+  fetch('/api/unlock/'+encodeURIComponent(no)).then(function(r){return r.json();}).then(function(d){
+    if(d && d.paid){
+      var sku=d.sku;
+      if(sku==='all'){ if(UNLOCK.indexOf('all')<0) UNLOCK.push('all'); }
+      else if(UNLOCK.indexOf(sku)<0) UNLOCK.push(sku);
+      saveUnlock();
+      try{ localStorage.removeItem('wfw_pending'); }catch(e){}
+      toast('支付成功，隐藏线已解锁');
+      renderHidden();
+    }
+  }).catch(function(){});
+}
+function startLivePay(sku){
+  var btn=q('pmOk'); btn.disabled=true; q('pmNote').textContent='正在创建支付宝订单…';
+  fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku:sku})})
+   .then(function(r){return r.json();})
+   .then(function(d){
+     btn.disabled=false;
+     if(!d.ok){ q('pmNote').textContent=d.error==='PAY_NOT_CONFIGURED'?'支付通道未配置：请填写商户 appId 与密钥':'下单失败，请稍后重试'; return; }
+     try{ localStorage.setItem('wfw_pending', d.outTradeNo); }catch(e){}
+     closePay();
+     var box=document.createElement('div');
+     box.innerHTML=d.paymentHtml;
+     box.style.cssText='position:fixed;inset:0;z-index:99;background:#fff';
+     document.body.appendChild(box);
+     var form=box.querySelector('form');
+     if(form) form.submit();
+   }).catch(function(){ btn.disabled=false; q('pmNote').textContent='网络异常，请稍后再试'; });
+}
+initPay();
+</script>
+</body>
+</html>
